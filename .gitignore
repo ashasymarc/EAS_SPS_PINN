@@ -35,3 +35,11 @@ desktop.ini
 *.synctex.gz
 *.toc
 report_latex/main.pdf
+
+# Optional raw UCI datasets: download locally following README.md.
+# UCI 322 files are very large; do not commit raw archives/data to GitHub.
+datasets/uci322/ethylene_CO.txt
+datasets/uci322/ethylene_methane.txt
+
+# UCI 270 raw batches are optional local inputs for rerunning the bonus analysis.
+datasets/uci270/batch*.dat

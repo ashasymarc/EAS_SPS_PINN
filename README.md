@@ -58,13 +58,114 @@ Alur pekerjaan terdiri atas empat bagian utama dan satu analisis bonus:
 
 ## Dataset
 
-Dataset bersumber dari **UCI Machine Learning Repository**. Informasi ketersediaan file mentah dan tata letak folder dijelaskan lebih lanjut pada [`DATASET_SETUP.md`](DATASET_SETUP.md).
+Proyek menggunakan tiga dataset dari **UCI Machine Learning Repository**. Tidak semua file mentah dimasukkan ke GitHub: file UCI 322 berukuran sangat besar, sedangkan file batch UCI 270 disediakan sebagai unduhan tambahan. **Ikuti petunjuk di bawah ini jika ingin menjalankan ulang pipeline dari data mentah.** Jika hanya ingin membuka dashboard atau melihat hasil eksperimen yang sudah tersedia, kamu tidak perlu mengunduh raw dataset UCI 322 dan UCI 270.
 
-| Dataset | Karakteristik pada proyek | File yang tersedia di repository | DOI sumber |
+| Dataset | Isi dan peran dalam proyek | Status di repository | Sumber resmi |
 |---|---|---|---|
-| UCI 322 — *Gas Sensor Array Under Dynamic Gas Mixtures* | Dua rekaman dinamis, 16 sensor, 100 Hz | Cache 1 Hz dan metadata; file mentah tidak disertakan | [10.24432/C5WP4C](https://doi.org/10.24432/C5WP4C) |
-| UCI 308 — *Gas Sensor Array Under Flow Modulation* | 58 rekaman, 16 sensor, 25 Hz, 300 s | `rawdata.csv.gz` dan `features.csv` | [10.24432/C5BG7G](https://doi.org/10.24432/C5BG7G) |
-| UCI 270 — *Gas Sensor Array Drift at Different Concentrations* | 13.910 sampel, 128 fitur, 6 gas, 10 batch | Hasil analisis dan prediksi; file batch mentah tidak disertakan | [10.24432/C5MK6M](https://doi.org/10.24432/C5MK6M) |
+| UCI 322 — *Gas Sensor Array Under Dynamic Gas Mixtures* | Dua rekaman dinamis, 16 sensor, sampling 100 Hz; dipakai untuk Part 1–3 | Cache 1 Hz dan metadata tersedia. Dua file mentah tidak disertakan. | [Halaman UCI 322](https://archive.ics.uci.edu/dataset/322/gas%2Bsensor%2Barray%2Bunder%2Bdynamic%2Bgas%2Bmixtures) · [Unduh ZIP resmi](https://archive.ics.uci.edu/static/public/322/gas%2Bsensor%2Barray%2Bunder%2Bdynamic%2Bgas%2Bmixtures.zip) |
+| UCI 308 — *Gas Sensor Array Under Flow Modulation* | 58 rekaman, 16 sensor, 25 Hz, 300 s; dipakai untuk analisis flow modulation dan Part 4 | File `rawdata.csv.gz` dan `features.csv` sudah disertakan di `datasets/uci308/`. Tidak perlu mengunduh ulang. | [Halaman UCI 308](https://archive.ics.uci.edu/dataset/308/gas%2Bsensor%2Barray%2Bunder%2Bflow%2Bmodulation) |
+| UCI 270 — *Gas Sensor Array Drift at Different Concentrations* | 13.910 sampel, 128 fitur, 6 gas, 10 batch; dipakai untuk analisis bonus drift | Hasil analisis tersedia. Sepuluh file batch mentah tidak disertakan. | [Halaman UCI 270](https://archive.ics.uci.edu/dataset/270/gas%2Bsensor%2Barray%2Bdrift%2Bat%2Bdifferent%2Bconcentrations) · [Unduh ZIP resmi](https://archive.ics.uci.edu/static/public/270/gas%2Bsensor%2Barray%2Bdrift%2Bdataset%2Bat%2Bdifferent%2Bconcentrations.zip) |
+
+### A. Mengunduh dan memasang raw UCI 322 (wajib untuk mengulang Part 1 dari data mentah)
+
+1. Buka [halaman resmi UCI 322](https://archive.ics.uci.edu/dataset/322/gas%2Bsensor%2Barray%2Bunder%2Bdynamic%2Bgas%2Bmixtures), lalu klik **Download**, atau gunakan [tautan ZIP resmi UCI 322](https://archive.ics.uci.edu/static/public/322/gas%2Bsensor%2Barray%2Bunder%2Bdynamic%2Bgas%2Bmixtures.zip).
+2. Tunggu unduhan selesai. Arsip ZIP sekitar 351,9 MB; setelah diekstrak, dua file teksnya masing-masing berukuran sekitar 613 MB dan 609 MB. Pastikan ruang penyimpanan mencukupi.
+3. Klik kanan ZIP → **Extract All**. Di dalam hasil ekstraksi, cari tepat dua file berikut (jangan tertukar dengan file atau folder lain):
+   - `ethylene_CO.txt`
+   - `ethylene_methane.txt`
+4. Di folder proyek, buka `datasets/uci322/`. Jika folder belum ada, buat folder dengan nama tersebut.
+5. Salin **kedua file `.txt` langsung ke dalam `datasets/uci322/`**, bukan ke subfolder tambahan. Struktur akhirnya harus persis seperti ini:
+
+```text
+EAS_SPS_PINN/
+└── datasets/
+    └── uci322/
+        ├── README.md
+        ├── ethylene_CO.txt
+        └── ethylene_methane.txt
+```
+
+6. Dari PowerShell yang dibuka pada root repository, periksa keberadaan file:
+
+```powershell
+Test-Path .\datasets\uci322\ethylene_CO.txt
+Test-Path .\datasets\uci322\ethylene_methane.txt
+Get-Item .\datasets\uci322\ethylene_CO.txt, .\datasets\uci322\ethylene_methane.txt |
+    Select-Object Name, Length
+```
+
+Dua perintah `Test-Path` harus menghasilkan `True`, dan ukuran file tidak boleh 0 byte. Jika hasilnya `False`, periksa kembali nama file dan pastikan file tidak tersimpan di `datasets/uci322/uci322/` atau folder bertingkat lainnya.
+
+### B. Mengunduh dan memasang raw UCI 270 (wajib hanya untuk mengulang analisis bonus)
+
+1. Buka [halaman resmi UCI 270](https://archive.ics.uci.edu/dataset/270/gas%2Bsensor%2Barray%2Bdrift%2Bat%2Bdifferent%2Bconcentrations), lalu klik **Download**, atau gunakan [tautan ZIP resmi UCI 270](https://archive.ics.uci.edu/static/public/270/gas%2Bsensor%2Barray%2Bdrift%2Bdataset%2Bat%2Bdifferent%2Bconcentrations.zip).
+2. Ekstrak ZIP yang diunduh. Jika file berada di dalam folder bernama `Dataset`, buka folder tersebut.
+3. Ambil sepuluh file batch: `batch1.dat`, `batch2.dat`, `batch3.dat`, `batch4.dat`, `batch5.dat`, `batch6.dat`, `batch7.dat`, `batch8.dat`, `batch9.dat`, dan `batch10.dat`.
+4. Salin sepuluh file `.dat` tersebut **langsung ke `datasets/uci270/`**. Jangan ubah nama file dan jangan biarkan semuanya berada di subfolder tambahan.
+
+Struktur akhirnya:
+
+```text
+EAS_SPS_PINN/
+└── datasets/
+    └── uci270/
+        ├── README.md
+        ├── batch1.dat
+        ├── batch2.dat
+        ├── batch3.dat
+        ├── batch4.dat
+        ├── batch5.dat
+        ├── batch6.dat
+        ├── batch7.dat
+        ├── batch8.dat
+        ├── batch9.dat
+        └── batch10.dat
+```
+
+5. Periksa kelengkapan sepuluh file dari PowerShell di root repository:
+
+```powershell
+1..10 | ForEach-Object {
+    $file = ".\datasets\uci270\batch$_.dat"
+    "{0} : {1}" -f $file, (Test-Path $file)
+}
+```
+
+Semua baris harus menunjukkan `True`. Jika ada `False`, batch tersebut belum ditempatkan dengan benar.
+
+### C. UCI 308: tidak perlu diunduh ulang
+
+Dataset UCI 308 sudah disertakan. Pastikan dua file berikut tersedia:
+
+```text
+datasets/
+└── uci308/
+    ├── rawdata.csv.gz
+    └── features.csv
+```
+
+Jangan memindahkan atau mengganti nama file tersebut karena runner membaca path repository yang sudah ditentukan.
+
+### D. Setelah file mentah tersedia, jalankan bagian yang diperlukan
+
+Semua perintah dijalankan dari **root repository** menggunakan virtual environment proyek.
+
+| Tujuan | Data mentah tambahan | Perintah |
+|---|---|---|
+| Dashboard hasil yang sudah tersedia | Tidak perlu raw UCI 322/UCI 270 | `.\.venv\Scripts\python.exe -m streamlit run app.py` |
+| Part 1 dari raw data | Dua file UCI 322 | `.\.venv\Scripts\python.exe tools/run_part1.py` |
+| Part 2 / P1 | Cache UCI 322 1 Hz sudah disertakan | `.\.venv\Scripts\python.exe tools/run_part2.py` |
+| Part 3 / P2 | Cache dan checkpoint P1 sudah disertakan | `.\.venv\Scripts\python.exe tools/run_part3.py` |
+| Part 4 / P3 | UCI 308 sudah disertakan | `.\.venv\Scripts\python.exe tools/run_part4.py` |
+| Bonus drift | Sepuluh file batch UCI 270 | `.\.venv\Scripts\python.exe tools/run_bonus.py` |
+
+### E. Penting: jangan unggah raw dataset besar ke GitHub
+
+File mentah UCI 322 berukuran ratusan MB per file dan tidak diperlukan untuk menampilkan dashboard atau membaca hasil eksperimen yang sudah disertakan. Untuk menghindari file besar ikut terunggah tanpa sengaja, pola file raw UCI 322 dan UCI 270 dikecualikan melalui `.gitignore`. Simpan file tersebut secara lokal pada path di atas.
+
+Jika ingin membagikan raw dataset kepada anggota lain, arahkan mereka ke halaman resmi UCI dan minta mereka mengunduh sendiri. Jangan mengirim ulang arsip dataset tanpa memeriksa ketentuan sumbernya.
+
+**Ketentuan sumber:** halaman UCI 322 dan UCI 270 menyatakan dataset ditujukan untuk penelitian dan mengecualikan penggunaan komersial. Cantumkan sitasi dataset sesuai informasi pada halaman resmi UCI. UCI 322: [DOI 10.24432/C5WP4C](https://doi.org/10.24432/C5WP4C). UCI 270: [DOI 10.24432/C5MK6M](https://doi.org/10.24432/C5MK6M).
 
 ## Hasil utama
 
@@ -155,7 +256,7 @@ Semua perintah berikut dijalankan dari **root repository**. Pastikan dependensi 
 
 ### Part 1 — Pemrosesan sinyal
 
-Sebelum menjalankan pipeline penuh, letakkan dua file mentah UCI 322 (`ethylene_CO.txt` dan `ethylene_methane.txt`) di `datasets/uci322/`.
+Sebelum menjalankan pipeline penuh, unduh dan tempatkan dua file mentah UCI 322 sesuai panduan [Mengunduh dan memasang raw UCI 322](#a-mengunduh-dan-memasang-raw-uci-322-wajib-untuk-mengulang-part-1-dari-data-mentah).
 
 ```powershell
 .\.venv\Scripts\python.exe tools/run_part1.py
@@ -191,7 +292,7 @@ Pengaturan default menjalankan sampel 3, 35, dan 57 dengan 1.000 langkah, `tau_m
 
 ### Bonus — Analisis drift UCI 270
 
-Untuk menjalankan ulang analisis bonus, unduh `batch1.dat` sampai `batch10.dat` dari sumber UCI 270 dan letakkan di `datasets/uci270/`.
+Untuk menjalankan ulang analisis bonus, unduh dan tempatkan `batch1.dat` sampai `batch10.dat` sesuai panduan [Mengunduh dan memasang raw UCI 270](#b-mengunduh-dan-memasang-raw-uci-270-wajib-hanya-untuk-mengulang-analisis-bonus).
 
 ```powershell
 .\.venv\Scripts\python.exe tools/run_bonus.py
@@ -232,7 +333,7 @@ Untuk membangun ulang empat JSON submission dari hasil native yang tersedia:
 | Part 4 / P3 | Ya | Dataset UCI 308 disertakan. |
 | Bonus UCI 270 | Memerlukan file tambahan | Sepuluh raw batch UCI 270 diperlukan untuk menjalankan ulang analisis. |
 
-Detail sumber data, DOI, dan struktur direktori raw data tersedia pada [`DATASET_SETUP.md`](DATASET_SETUP.md).
+Detail tambahan sumber data dan provenance tersedia pada [`DATASET_SETUP.md`](DATASET_SETUP.md).
 
 ## Catatan metodologis
 
