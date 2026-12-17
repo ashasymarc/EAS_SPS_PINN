@@ -1,0 +1,49 @@
+{
+  "dataset": "UCI 322 ethylene_CO",
+  "analysis_window_s": [
+    14000.0,
+    15200.0
+  ],
+  "sampling_rate_hz": 100.0,
+  "channels": {
+    "sensor_04": {
+      "n_segments": 13,
+      "nperseg": 16384,
+      "noverlap": 8192,
+      "frequency_resolution_hz": 0.006103515625,
+      "window": "Hann",
+      "detrend": "constant",
+      "frequency_below_99_percent_power_hz": 0.0244140625,
+      "frequency_below_99_percent_baseband_power_hz": 0.0244140625,
+      "peak_38_42_hz": 39.971923828125,
+      "peak_38_42_psd": 39.35107812122024
+    },
+    "sensor_05": {
+      "n_segments": 13,
+      "nperseg": 16384,
+      "noverlap": 8192,
+      "frequency_resolution_hz": 0.006103515625,
+      "window": "Hann",
+      "detrend": "constant",
+      "frequency_below_99_percent_power_hz": 0.042724609375,
+      "frequency_below_99_percent_baseband_power_hz": 0.042724609375,
+      "peak_38_42_hz": 39.9658203125,
+      "peak_38_42_psd": 19.394240525918928
+    },
+    "sensor_09": {
+      "n_segments": 13,
+      "nperseg": 16384,
+      "noverlap": 8192,
+      "frequency_resolution_hz": 0.006103515625,
+      "window": "Hann",
+      "detrend": "constant",
+      "frequency_below_99_percent_power_hz": 0.018310546875,
+      "frequency_below_99_percent_baseband_power_hz": 0.018310546875,
+      "peak_38_42_hz": 40.31982421875,
+      "peak_38_42_psd": 2.4008921758247697
+    }
+  },
+  "method": "custom Welch PSD; Hann window; constant detrend; 50% overlap",
+  "aliasing_note": "Tanpa anti-aliasing sebelum desimasi ke 1 Hz, komponen di atas 0.5 Hz terlipat ke pita 0-0.5 Hz. Garis 40 Hz dapat teralias ke sekitar 0 Hz pada sampling 1 Hz.",
+  "figure": "figures\\part1\\part1_2_welch_psd_100Hz.png"
+}

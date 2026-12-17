@@ -1,0 +1,485 @@
+
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage{siunitx}
+\usepackage{balance}
+\usepackage{microtype}
+\graphicspath{{figures/part1/}{figures/part2/}{figures/part3/}{figures/part4/}}
+\sisetup{output-decimal-marker={,}}
+\title{Physics-Informed Neural Network untuk Sinyal Larik Sensor Gas: Pemrosesan, Identifikasi, Inversi, dan Model Waktu-Kontinu}
+\author{
+\makebox[\textwidth][c]{%
+\begin{minipage}[t]{0.31\textwidth}
+\vspace{0pt}
+\centering
+\textbf{Craftty Hana Marshallya Chandra}\\
+\footnotesize
+NRP: 2042251054\\
+Departemen Teknik Instrumentasi\\
+Fakultas Vokasi\\
+Institut Teknologi Sepuluh Nopember (ITS)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}
+\vspace{0pt}
+\centering
+\textbf{Ahmad Rafi Maulana Al Ayyubi}\\
+\footnotesize
+NRP: 2042251059\\
+Departemen Teknik Instrumentasi\\
+Fakultas Vokasi\\
+Institut Teknologi Sepuluh Nopember (ITS)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}
+\vspace{0pt}
+\centering
+\textbf{Syifa Nur Khalisa}\\
+\footnotesize
+NRP: 2042251125\\
+Departemen Teknik Instrumentasi\\
+Fakultas Vokasi\\
+Institut Teknologi Sepuluh Nopember (ITS)
+\end{minipage}%
+}
+\vspace{2\baselineskip}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Proyek ini menggabungkan pemrosesan sinyal dan tiga bentuk Physics-Informed Neural Network (PINN) pada larik sensor metal-oxide semiconductor (MOX), disertai analisis bonus drift. Dataset UCI 322 digunakan untuk interpolasi grid seragam, estimasi power spectral density (PSD), filter finite impulse response (FIR) anti-aliasing, turunan Savitzky--Golay \cite{savitzky1964}, respons tangga, identifikasi sistem, dan inversi konsentrasi. Dataset UCI 308 digunakan untuk analisis modulasi aliran dan PINN waktu-kontinu. Dataset UCI 270 digunakan untuk menguji decoder hukum pangkat dan adaptasi drift antar-batch. Hasil utama menunjukkan FIR mereproduksi referensi SciPy hingga presisi numerik; Part 2 menghasilkan $R^2$ test 0,589 pada ethylene--CO dan 0,883 pada ethylene--methane; regularisasi fisika memberi manfaat pada sebagian kondisi label terbatas di Part 3; dan Part 4 menghasilkan median konstanta waktu sekitar 2,78 s dengan koefisien variasi antar-sampel rata-rata 0,118\%. Analisis bonus memperlihatkan manfaat decoder fisika yang berbeda antar-gas; Ridge lebih baik pada ethanol dan toluene berdasarkan pooled log-RMSE.
+\end{abstract}
+\begin{IEEEkeywords}
+sensor MOX, pemrosesan sinyal, physics-informed neural network, multiple shooting, inverse problem, autograd, sensor drift
+\end{IEEEkeywords}
+
+\section{Pendahuluan}
+Tugas EAS Sistem Pengolahan Sinyal menghubungkan konsep konvolusi, discrete Fourier transform (DFT), dan filter digital dengan pemodelan dinamis larik sensor gas. PINN digunakan dalam tiga bentuk: (1) integrasi ordinary differential equation (ODE) terdiferensiasi untuk identifikasi sistem (P1), (2) residual fisika diskret untuk inversi konsentrasi (P2), dan (3) residual waktu-kontinu yang diturunkan menggunakan \texttt{torch.autograd} (P3). Analisis bonus memperluas kajian ke drift jangka panjang. Kerangka PINN mengikuti formulasi pembelajaran berbasis fisika yang diperkenalkan dalam literatur \cite{raissi2019,karniadakis2021}.
+
+\section{Dataset dan Alur Eksperimen}
+\begin{table}[!t]
+\caption{Dataset yang digunakan}
+\label{tab:datasets}
+\centering
+\begin{tabular}{p{0.16\columnwidth}p{0.47\columnwidth}p{0.25\columnwidth}}
+\toprule
+Dataset & Karakteristik & Penggunaan\\
+\midrule
+UCI 322 & Dua rekaman dinamis, 16 sensor, 100 Hz & Part 1--3\\
+UCI 308 & 58 rekaman, 16 sensor, 25 Hz, 300 s & Part 1.6 dan Part 4\\
+UCI 270 & 13.910 sampel, 128 fitur, 6 gas, 10 batch & Bonus drift\\
+\bottomrule
+\end{tabular}
+\end{table}
+UCI 322 memuat campuran ethylene--CO dan ethylene--methane \cite{uci322,fonollosa2015}. Kanal sensor 2 pada ethylene--CO dikeluarkan dari fitting karena ditandai rusak pada instruksi tugas. UCI 308 memuat kelas campuran aseton/etanol dengan modulasi aliran \cite{uci308,ziyatdinov2015flow}. UCI 270 berisi fitur sensor lintas 36 bulan pada rentang konsentrasi 1--1000 ppmv \cite{uci270,vergara2012,rodriguez2014}.
+
+Untuk UCI 322, interval warm-up $[0,1200)$ s dikeluarkan; training menggunakan $[1200,19440)$ s, validation $[19440,24000)$ s, dan test dimulai pada 24000 s. Evaluasi free-run Part 2 diinisialisasi ulang setiap 1000 s. Part 3 memilih parameter regularisasi dari validation, bukan test. Part 4 menggunakan tiga sampel UCI 308 dari kelas dan batch berbeda.
+
+\section{Model Fisika}
+Model chamber pencampur ditulis sebagai
+\begin{equation}
+\tau_c \frac{dc_{\mathrm{ch}}}{dt}=c_{\mathrm{in}}(t-t_d)-c_{\mathrm{ch}},
+\end{equation}
+dengan volume chamber $V=60$ ml dan laju alir $Q=300$ ml/min, sehingga $\tau_c=V/Q=12$ s. Kesetimbangan sensor dua gas dimodelkan dengan
+\begin{equation}
+y_{\mathrm{eq},i}=g_{0,i}+\beta_i\ln(1+k_{X,i}c_X+k_{E,i}c_E),
+\end{equation}
+dan dinamika orde satu dengan konstanta waktu berbeda untuk arah naik dan turun:
+\begin{equation}
+\tau_i^{(\pm)}\frac{dy_i}{dt}=y_{\mathrm{eq},i}-y_i.
+\end{equation}
+Untuk Part 4, model masukan laten bersama adalah
+\begin{equation}
+\tau_i\frac{dy_i}{dt}=K_i u(t)-y_i(t).
+\end{equation}
+
+\section{Part 1: Prapemrosesan dan Analisis Sinyal}
+\subsection{Grid Seragam dan PSD}
+Grid seragam 100 Hz dibangun dengan merata-ratakan timestamp duplikat dan interpolasi linear pada tick yang hilang. Ethylene--CO memiliki 4.208.261 baris mentah, 122.672 interval duplikat, dan 123.167 tick yang diinterpolasi. Ethylene--methane memiliki 4.178.504 baris mentah, 104.950 interval duplikat, dan 105.466 tick yang diinterpolasi.
+
+PSD Welch dihitung menggunakan jendela Hann, detrend konstan, overlap 50\%, pada jendela 14.000--15.200 s untuk sensor 4, 5, dan 9. Frekuensi di bawahnya 99\% daya masing-masing 0,0244; 0,0427; dan 0,0183 Hz. Puncak interferensi berada pada 39,97--40,32 Hz. Komponen di atas 0,5 Hz dapat terlipat ketika sinyal didesimasi ke 1 Hz tanpa anti-aliasing.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{part1_2_welch_psd_100Hz.png}
+\caption{PSD Welch UCI 322 pada sampling 100 Hz.}
+\label{fig:psd}
+\end{figure}
+
+\subsection{Filter FIR dan Turunan}
+FIR Kaiser tahap pertama menggunakan 503 tap, passband 4 Hz, stopband 5 Hz, dan redaman minimum 79,35 dB. Tahap kedua menggunakan 127 tap, passband 0,1 Hz, stopband 0,5 Hz, dan redaman minimum 77,91 dB. Galat maksimum terhadap \texttt{scipy.signal.decimate} berada pada orde $10^{-12}$. Cache 1 Hz berisi 42.088 sampel ethylene--CO dan 41.791 sampel ethylene--methane.
+
+Turunan Savitzky--Golay (SG) orde 3 \cite{savitzky1964} dibandingkan dengan beda hingga pada jendela 11 dan 21 sampel. Proksi energi 0,10--0,50 Hz bukan derau murni. Pada jendela 11, SG memiliki HF-RMS lebih tinggi daripada beda hingga untuk tiga kanal; pada jendela 21, SG menurunkan proksi sekitar 5,4--17,1\%. Hasil ini menunjukkan bahwa SG tidak otomatis lebih halus untuk semua jendela.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{part1_3_fir_responses.png}
+\caption{Respons FIR anti-aliasing dua tahap.}
+\label{fig:fir}
+\end{figure}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{part1_4_derivative_comparison.png}
+\caption{Perbandingan turunan Savitzky--Golay dan beda hingga.}
+\label{fig:derivative}
+\end{figure}
+
+\subsection{Respons Tangga}
+Setelah warm-up, 361 transisi satu-gas terdeteksi; 300 transisi terisolasi (157 gas X dan 143 etilena) digunakan untuk fitting. Model lokal orde satu plus dead-time dipasang pada $\ln(G)$, dengan baseline dan slope lokal. Total 4.492 fit sensor-event dihasilkan. Median lintas sensor adalah $\tau_{\mathrm{up}}=9,27$ s, $\tau_{\mathrm{down}}=21,58$ s, dan dead-time 16,35 s. Median lag korelasi silang efektif adalah 17 s untuk CO dan 29 s untuk etilena. Lag tersebut mencakup dinamika chamber dan sensor, bukan transport delay murni.
+
+\begin{table*}[!t]
+\caption{Estimasi respons tangga dan lag efektif per sensor UCI 322. Sensor 2 dikecualikan karena kanal ethylene--CO rusak.}
+\label{tab:step_sensors}\centering\scriptsize
+\begin{tabular}{rrrrrr}
+\toprule
+Sensor & $\tau_{up}$ (s) & $\tau_{down}$ (s) & $t_d$ (s) & Lag CO (s) & Lag C$_2$H$_4$ (s)\\
+\midrule
+1 & 15,07 & 22,36 & 0,00 & 23 & 44 \\
+3 & 10,55 & 22,04 & 17,46 & 18 & 32 \\
+4 & 10,11 & 22,41 & 17,86 & 18 & 32 \\
+5 & 7,28 & 21,58 & 16,31 & 17 & 27 \\
+6 & 7,75 & 19,83 & 15,86 & 16 & 25 \\
+7 & 8,52 & 20,32 & 17,18 & 17 & 28 \\
+8 & 8,77 & 17,79 & 16,82 & 17 & 28 \\
+9 & 9,27 & 18,64 & 0,00 & 26 & 46 \\
+10 & 10,58 & 19,24 & 0,00 & 28 & 46 \\
+11 & 10,69 & 21,69 & 17,65 & 18 & 32 \\
+12 & 12,26 & 23,44 & 17,43 & 17 & 31 \\
+13 & 6,98 & 23,01 & 15,70 & 16 & 27 \\
+14 & 8,03 & 23,19 & 15,66 & 16 & 28 \\
+15 & 10,04 & 18,71 & 16,35 & 17 & 29 \\
+16 & 9,22 & 20,73 & 16,53 & 16 & 28 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{part1_5_step_response_examples.png}
+\caption{Contoh respons tangga dan fitting orde satu plus dead-time.}
+\label{fig:step}
+\end{figure}
+
+\subsection{UCI 308 dan Fitur Modulasi}
+Sample 3 (experiment 102, eth-1) dianalisis pada jendela 40--170 s dengan DFT Hann dan detrend linear. Resolusi 0,007692 Hz menghasilkan puncak $f_b=0,076923$ Hz, dekat referensi 0,075 Hz. Harmonik kedua dan ketiga berada pada 0,1462 dan 0,2231 Hz. Butterworth orde 3 memisahkan komponen lambat (LP 0,01 Hz) dan cepat (HP 0,07 Hz) dengan zero-phase filtering \cite{gustafsson1996}. Validasi filter terhadap SciPy menghasilkan galat maksimum $1,17\times10^{-12}$ (LP) dan $1,68\times10^{-14}$ (HP).
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{part1_6_uci308_analysis.png}
+\caption{Spektrum, pemisahan komponen, dan fitur UCI 308.}
+\label{fig:flow}
+\end{figure}
+
+\section{Part 2 (P1): Identifikasi Sistem}
+Model chamber dan sensor diintegrasikan secara terdiferensiasi dengan multiple shooting. Setiap update menggunakan empat jendela acak $W=300$ s, seed 2026, Adam dengan learning rate 0,01, dan maksimum 300 epoch. Parameter per sensor meliputi $g_0$, $k_X$, $k_E$, $\beta$, $\tau_{\mathrm{up}}$, dan $\tau_{\mathrm{down}}$. Delay transport ditetapkan 0 s. Evaluasi free-run di-reset dari keadaan sensor aktual setiap 1000 s.
+
+\begin{table}[!t]
+\caption{Ringkasan kinerja identifikasi sistem}
+\label{tab:p2}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & $R^2$ train & $R^2$ val. & $R^2$ test & Median test\\
+\midrule
+Ethylene--CO & 0,822 & 0,823 & 0,589 & 0,813\\
+Ethylene--CH$_4$ & 0,914 & 0,942 & 0,883 & 0,923\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table*}[!t]
+\caption{Parameter dinamika dan $R^2$ latih/uji per sensor pada P1. Nilai lengkap $g_0$, $k_X$, $k_E$, dan $\beta$ tersedia pada CSV parameter.}
+\label{tab:p1_sensor}\centering\scriptsize
+\begin{tabular}{rrrrrrrrr}
+\toprule
+Sensor & $\tau_{up}$ CO & $\tau_{down}$ CO & $R^2_{train}$ CO & $R^2_{test}$ CO & $\tau_{up}$ CH$_4$ & $\tau_{down}$ CH$_4$ & $R^2_{train}$ CH$_4$ & $R^2_{test}$ CH$_4$\\
+\midrule
+1 & 45,5 & 57,9 & 0,960 & 0,941 & 73,5 & 104,1 & 0,813 & 0,676 \\
+3 & 26,3 & 46,2 & 0,870 & 0,853 & 30,5 & 42,6 & 0,920 & 0,922 \\
+4 & 26,1 & 46,5 & 0,876 & 0,861 & 30,3 & 42,5 & 0,919 & 0,921 \\
+5 & 15,8 & 36,5 & 0,875 & 0,828 & 17,3 & 30,4 & 0,929 & 0,929 \\
+6 & 12,4 & 32,3 & 0,858 & 0,805 & 14,9 & 26,6 & 0,941 & 0,940 \\
+7 & 22,7 & 36,6 & 0,887 & 0,879 & 25,9 & 34,1 & 0,918 & 0,923 \\
+8 & 22,6 & 36,1 & 0,888 & 0,877 & 24,4 & 32,5 & 0,917 & 0,922 \\
+9 & 52,0 & 53,2 & 0,454 & -0,869 & 63,6 & 95,6 & 0,902 & 0,723 \\
+10 & 57,9 & 54,9 & 0,571 & -0,145 & 66,8 & 97,3 & 0,901 & 0,726 \\
+11 & 28,8 & 49,2 & 0,862 & 0,765 & 36,2 & 50,2 & 0,925 & 0,923 \\
+12 & 26,3 & 43,7 & 0,876 & 0,812 & 30,6 & 42,3 & 0,918 & 0,922 \\
+13 & 13,1 & 44,5 & 0,779 & -0,029 & 15,7 & 29,4 & 0,927 & 0,927 \\
+14 & 16,7 & 40,4 & 0,823 & 0,632 & 17,1 & 29,4 & 0,929 & 0,928 \\
+15 & 25,0 & 41,1 & 0,864 & 0,790 & 30,0 & 39,7 & 0,929 & 0,931 \\
+16 & 22,4 & 35,2 & 0,887 & 0,830 & 27,4 & 36,3 & 0,922 & 0,927 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[!t]
+\caption{Ablasi P1: rerata $R^2$ validation dan test.}
+\label{tab:p1_ablation}\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Dataset & Konfigurasi & $W$ (s) & $R^2$ val. & $R^2$ test\\
+\midrule
+CO & Utama, W=300 s & 300 & 0,823 & 0,589 \\
+CO & $\tau$ simetris & 300 & 0,795 & 0,589 \\
+CO & Tanpa chamber & 300 & 0,806 & 0,544 \\
+CO & W=600 s & 600 & 0,821 & 0,581 \\
+CH$_4$ & Utama, W=300 s & 300 & 0,942 & 0,883 \\
+CH$_4$ & $\tau$ simetris & 300 & 0,932 & 0,867 \\
+CH$_4$ & Tanpa chamber & 300 & 0,931 & 0,873 \\
+CH$_4$ & W=600 s & 600 & 0,953 & 0,906 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Ethylene--methane menunjukkan generalisasi lebih konsisten. Pada ethylene--CO, sensor 9, 10, dan 13 memiliki $R^2$ test negatif, sedangkan 12 kanal lain positif. Ablasi membandingkan $\tau$ simetris, model tanpa chamber, dan jendela $W=600$ s terhadap konfigurasi utama $W=300$ s. Penghilangan chamber menurunkan $R^2$ test ethylene--CO dari 0,589 menjadi 0,544. Pada ethylene--methane, $W=600$ s menghasilkan $R^2$ test tertinggi 0,906. Diagnostik menunjukkan baseline drift berbeda antar-kanal; drift merupakan kontributor penting, tetapi bukan bukti kausal tunggal. Nilai per kanal dan parameter waktu ditampilkan pada Tabel~\ref{tab:p1_sensor}; ablasi lengkap diringkas pada Tabel~\ref{tab:p1_ablation}.
+
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{part2_test_fit_1000s_ethylene_CO.png}\\[-1mm]
+\small (a) Ethylene--CO
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{part2_test_fit_1000s_ethylene_methane.png}\\[-1mm]
+\small (b) Ethylene--methane
+\end{minipage}
+\caption{Perbandingan respons sensor terukur dan simulasi free-run pada segmen test 1000 s.}
+\label{fig:p1_fit}
+\end{figure*}
+
+\section{Part 3 (P2): Inversi Konsentrasi}
+Estimator MLP menerima jendela 11 detik dari 15 sensor (165 fitur) untuk mengestimasi konsentrasi chamber dua gas. Parameter Part 2 dibekukan. Residual fisika menggunakan turunan SG (jendela 11, orde 3), dinormalisasi menggunakan simpangan baku turunan tiap sensor dari training. Label berurutan berdurasi 200 s: 91 blok (100\%), 9 blok (10\%), dan 3 blok (3\%).
+
+Grid eksperimen meliputi fraksi label 100\%, 10\%, dan 3\%; $\lambda\in\{0;0,001;0,01;0,1;1\}$; tiga seed; dan dua dataset, sehingga total 90 konfigurasi. $\lambda$ dipilih dari objective validation, bukan RMSE test. Label test tidak digunakan untuk training atau early stopping; residual test dihitung tanpa label konsentrasi test.
+
+Pada ethylene--CO, model terpilih 3\% label ($\lambda=0,01$) menghasilkan RMSE 110,64$\pm$25,86 ppm untuk CO dan 4,08$\pm$0,44 ppm untuk etilena. Pada 10\% label ($\lambda=0,001$), RMSE 104,89$\pm$16,50 dan 4,84$\pm$0,95 ppm. Pada 100\% label, validation memilih $\lambda=0$ dengan RMSE 86,44$\pm$8,15 dan 2,74$\pm$0,36 ppm.
+
+Pada ethylene--methane, model terpilih 3\% ($\lambda=0,01$) memberi RMSE 44,49$\pm$5,13 ppm dan 3,26$\pm$0,53 ppm; 10\% ($\lambda=0,01$) memberi 30,74$\pm$3,63 dan 2,55$\pm$0,16 ppm; 100\% ($\lambda=0$) memberi 23,98$\pm$1,01 dan 2,25$\pm$0,07 ppm. Dampak regularisasi bergantung dataset dan fraksi label; pada label penuh, validation memilih data-only ($\lambda=0$). Tabel~\ref{tab:p2_grid} memperlihatkan objective validation untuk seluruh grid, sedangkan Tabel~\ref{tab:p2_baseline} membandingkan model terpilih dengan baseline data-only dan physics-only.
+
+\begin{table}[!t]
+\caption{Konfigurasi Part 3 terpilih dan RMSE test}
+\label{tab:p3}
+\centering
+\begin{tabular}{llrrr}
+\toprule
+Dataset & Label & $\lambda$ & RMSE gas X (ppm) & RMSE gas 2 (ppm)\\
+\midrule
+CO & 3\% & 0,01 & 110,64$\pm$25,86 & 4,08$\pm$0,44\\
+CO & 10\% & 0,001 & 104,89$\pm$16,50 & 4,84$\pm$0,95\\
+CO & 100\% & 0 & 86,44$\pm$8,15 & 2,74$\pm$0,36\\
+CH$_4$ & 3\% & 0,01 & 44,49$\pm$5,13 & 3,26$\pm$0,53\\
+CH$_4$ & 10\% & 0,01 & 30,74$\pm$3,63 & 2,55$\pm$0,16\\
+CH$_4$ & 100\% & 0 & 23,98$\pm$1,01 & 2,25$\pm$0,07\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table*}[!t]
+\caption{Grid objective validation P2 (rerata tiga seed); nilai lebih rendah dipilih.}
+\label{tab:p2_grid}\centering\scriptsize
+\begin{tabular}{llrrrrr}
+\toprule
+Dataset & Label & $\lambda=0$ & $0,001$ & $0,01$ & $0,1$ & $1$\\
+\midrule
+CO & 3\% & 0,0437 & 0,0331 & 0,0325 & 0,0879 & 0,6943 \\
+CO & 10\% & 0,0253 & 0,0248 & 0,0271 & 0,0839 & 0,6843 \\
+CO & 100\% & 0,0092 & 0,0100 & 0,0158 & 0,0794 & 0,6850 \\
+CH$_4$ & 3\% & 0,2647 & 0,0526 & 0,0372 & 0,0625 & 0,3033 \\
+CH$_4$ & 10\% & 0,0483 & 0,0385 & 0,0237 & 0,0529 & 0,2975 \\
+CH$_4$ & 100\% & 0,0105 & 0,0111 & 0,0155 & 0,0483 & 0,2941 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[!t]
+\caption{Perbandingan model terpilih dan baseline P2 pada data test. RMSE PINN/data-only ditampilkan sebagai rerata $\pm$ SD tiga seed; physics-only adalah satu estimasi pointwise tanpa jaringan dan tanpa label konsentrasi. Lag adalah lag efektif hasil korelasi silang.}
+\label{tab:p2_baseline}\centering\scriptsize
+\begin{tabular}{llrrrr}
+\toprule
+Dataset & Metode & RMSE gas X (ppm) & RMSE C$_2$H$_4$ (ppm) & $R^2$ X/C$_2$H$_4$ & Lag X/E (s)\\
+\midrule
+CO & PINN 3\%, $\lambda=0,01$ & 110,6 $\pm$ 25,9 & 4,08 $\pm$ 0,44 & 0,43/0,44 & 13,7/17,7 \\
+CO & PINN 10\%, $\lambda=0,001$ & 104,9 $\pm$ 16,5 & 4,84 $\pm$ 0,95 & 0,50/0,20 & 16,3/20,0 \\
+CO & PINN 100\%, $\lambda=0$ & 86,4 $\pm$ 8,2 & 2,74 $\pm$ 0,36 & 0,66/0,75 & 12,3/12,0 \\
+CO & Data-only 10\%, $\lambda=0$ & 109,7 $\pm$ 17,4 & 4,86 $\pm$ 1,11 & 0,45/0,19 & 16,3/21,0 \\
+CO & Physics-only & 70,0 & 4,68 & 0,78/0,27 & 12,0/9,0 \\
+CH$_4$ & PINN 3\%, $\lambda=0,01$ & 44,5 $\pm$ 5,1 & 3,26 $\pm$ 0,53 & 0,53/0,61 & 9,3/20,0 \\
+CH$_4$ & PINN 10\%, $\lambda=0,01$ & 30,7 $\pm$ 3,6 & 2,55 $\pm$ 0,16 & 0,78/0,76 & 8,0/14,0 \\
+CH$_4$ & PINN 100\%, $\lambda=0$ & 24,0 $\pm$ 1,0 & 2,25 $\pm$ 0,07 & 0,87/0,82 & 11,0/15,7 \\
+CH$_4$ & Data-only 10\%, $\lambda=0$ & 39,9 $\pm$ 9,7 & 4,10 $\pm$ 1,11 & 0,61/0,36 & 17,7/18,7 \\
+CH$_4$ & Physics-only & 46,3 & 2,85 & 0,50/0,71 & 3,0/13,0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{part3_heatmaps_both.png}
+\caption{Heatmap RMSE test untuk seluruh kombinasi fraksi label dan $\lambda$: (a) ethylene--CO; (b) ethylene--methane.}
+\label{fig:p2_heatmaps}
+\end{figure*}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{part3_actual_estimated_both.png}
+\caption{Konsentrasi aktual dan estimasi pada segmen test 1200 s: (a) ethylene--CO; (b) ethylene--methane.}
+\label{fig:p2_predictions}
+\end{figure*}
+
+\section{Part 4 (P3): Continuous-Time PINN}
+UCI 308 berisi 58 pengukuran, 16 sensor, durasi 300 s, dan sampling 25 Hz. Tiga sampel yang dipilih adalah sample 3 (eth-1, day-1-morning), sample 35 (ace-0.3, day-2-afternoon), dan sample 57 (ace-0.1-eth-1, day-4-afternoon). Sinyal difilter dengan FIR Hamming 201 tap, cutoff 2,0 Hz, lalu didesimasi 5 kali menjadi 5 Hz (1500 titik). Redaman pada Nyquist baru 2,5 Hz adalah $-59,36$ dB.
+
+Jaringan menghasilkan 16 keluaran sensor dan satu masukan laten $u(t)$. Masukan laten dibatasi nonnegatif dengan softplus, skala ditetapkan $K_1=1$, dan $\tau_i=\tau_{\min}+\exp(\theta_i)$ dengan $\tau_{\min}=0,2$ s. Turunan dihitung dengan \texttt{torch.autograd.grad} pada 256 titik kolokasi acak setiap langkah. Optimisasi menggunakan Adam, learning rate 0,001, seed 2026, 1000 langkah, dan batch data 512.
+
+Rata-rata $R^2$ antar-sensor sekitar 0,883--0,885 dan RMSE ternormalisasi sekitar 0,10. Median $\tau$ per sampel berada pada 2,777--2,783 s. Rata-rata CV $\tau$ dari 16 sensor antar-tiga sampel adalah 0,1178\% (median 0,108\%, maksimum 0,306\%). Nilai $R^2$ tersebut mengukur kecocokan respons sensor, bukan akurasi estimasi konsentrasi $u(t)$ karena ground truth masukan laten tidak tersedia. Temuan ini menunjukkan kestabilan pada tiga kelas dan batch yang diuji, bukan identifiabilitas universal seluruh 58 rekaman.
+
+\begin{table}[!t]
+\caption{Ringkasan hasil Part 4}
+\label{tab:p4}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Sampel & Median $\tau$ (s) & Mean $R^2$ & RMSE norm.\\
+\midrule
+3 (eth-1) & 2,783 & 0,883 & 0,10\\
+35 (ace-0.3) & 2,777 & 0,885 & 0,10\\
+57 (campuran) & 2,782 & 0,884 & 0,10\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table*}[!t]
+\caption{Estimasi $\tau_i$ per sensor pada tiga sampel UCI 308 dan koefisien variasi antar-sampel.}
+\label{tab:p3_tau_sensors}\centering\scriptsize
+\begin{tabular}{rrrrr}
+\toprule
+Sensor & Eth-1 (s) & Ace-0.3 (s) & Campuran (s) & CV ($\%$)\\
+\midrule
+1 & 2,801 & 2,798 & 2,801 & 0,067 \\
+2 & 2,730 & 2,728 & 2,731 & 0,059 \\
+3 & 2,790 & 2,784 & 2,787 & 0,107 \\
+4 & 2,738 & 2,737 & 2,743 & 0,108 \\
+5 & 2,789 & 2,789 & 2,795 & 0,130 \\
+6 & 2,762 & 2,762 & 2,761 & 0,011 \\
+7 & 2,698 & 2,705 & 2,712 & 0,254 \\
+8 & 2,670 & 2,663 & 2,675 & 0,233 \\
+9 & 2,786 & 2,788 & 2,788 & 0,041 \\
+10 & 2,815 & 2,816 & 2,813 & 0,053 \\
+11 & 2,730 & 2,734 & 2,746 & 0,306 \\
+12 & 2,806 & 2,803 & 2,804 & 0,051 \\
+13 & 2,788 & 2,788 & 2,790 & 0,041 \\
+14 & 2,825 & 2,819 & 2,824 & 0,108 \\
+15 & 2,779 & 2,770 & 2,776 & 0,176 \\
+16 & 2,737 & 2,744 & 2,737 & 0,138 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{part4_fit_u_3.png}
+\caption{Kecocokan sensor dan masukan laten $u(t)$ pada sample 3 (eth-1).}
+\label{fig:u}
+\end{figure}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{part4_tau_across_samples.png}
+\caption{Estimasi konstanta waktu per sensor pada tiga sampel.}
+\label{fig:tau}
+\end{figure}
+
+
+
+\subsection{Validasi frekuensi}
+Frekuensi referensi modulasi adalah $f_b=0,075$ Hz; puncak DFT terukur pada jendela 40--170 s adalah 0,076923 Hz karena resolusi $1/130$ Hz. Rasio amplitudo measured dibandingkan dengan teori orde satu $1/\sqrt{1+(2\pi f_b\tau_i)^2}$, sedangkan rasio model dihitung dari keluaran sensor PINN. Pada ketiga sampel, RMSE rasio model lebih kecil daripada RMSE measured, tetapi beberapa penyimpangan masih terlihat. Hal ini konsisten dengan keterbatasan jendela DFT, envelope paparan yang tidak stasioner, derau/harmonik, dan asumsi dinamika orde satu.
+\begin{table}[!t]
+\caption{Validasi frekuensi P3 terhadap teori orde satu.}
+\label{tab:p3_frequency}\centering\scriptsize
+\begin{tabular}{lrrr}
+\toprule
+Sampel & $f_b$ (Hz) & RMSE measured & RMSE PINN\\
+\midrule
+3 (eth-1) & 0,07692 & 0,551 & 0,151 \\
+35 (ace-0.3) & 0,07692 & 0,896 & 0,360 \\
+57 (ace-0.1-eth-1) & 0,07692 & 0,698 & 0,214 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{part4_frequency_validation_3.png}
+\caption{Validasi rasio amplitudo frekuensi measured dan PINN terhadap teori orde satu pada sample 3 (eth-1); ringkasan tiga sampel ditampilkan pada Tabel~\ref{tab:p3_frequency}.}
+\label{fig:p3_frequency}
+\end{figure}
+\section{Bonus: Drift UCI 270}
+UCI 270 berisi 13.910 sampel, 128 fitur, enam gas, dan sepuluh batch. Konstanta waktu exponential moving average (EMA) diturunkan sebagai
+\begin{equation}
+\tau=-\frac{T_s}{\ln(1-\alpha)}.
+\end{equation}
+Karena $T_s$ tidak tersedia pada metadata fitur, hasil dinyatakan dalam interval sampling: $\alpha=0,001$ memberi 999,50; $\alpha=0,01$ memberi 99,50; dan $\alpha=0,1$ memberi 9,49 interval. $\alpha=0,1$ merespons paling cepat.
+
+Versi V4.2 menggunakan label batch 1--2 untuk kalibrasi; batch 3--10 hanya menyumbang fitur. Offset drift tiap batch uji diestimasi independen dari fitur batch tersebut. Adaptasi bersifat batch-transductive, bukan online per sampel. Decoder fisika lebih baik daripada Ridge menurut log-RMSE pada acetaldehyde, acetone, ammonia, dan ethylene. Ridge lebih baik pada ethanol dan toluene. Untuk ethanol, tidak ada sensor yang memenuhi gate $R^2_{train}\geq0,50$; karena itu hasil yang ditampilkan menggunakan fallback seluruh 16 sensor, bukan berarti seluruh sensor lolos gate. Secara per-batch, model fisika kalah dari Ridge pada enam dari delapan batch ethanol, tetapi menang pada batch 8--9; pada toluene, model fisika menang pada tiga dari lima batch yang tersedia. Batch 3--5 toluene tidak memiliki sampel, sehingga evaluasi gas ini hanya mencakup batch 6--10. Namun ethanol merupakan kegagalan jelas: median $R^2$ training sensor 0,0397; tidak ada sensor memenuhi gate $R^2\geq0,50$; physics-weighted menghasilkan relative RMSE 19,74 dan log-RMSE 2,602, lebih buruk daripada ridge (1,529 dan 0,932).
+
+\begin{table}[!t]
+\caption{Log-RMSE decoder physics-weighted dan Ridge pada bonus UCI 270.}
+\label{tab:bonus}
+\centering\scriptsize
+\begin{tabular}{lrrr}
+\toprule
+Gas & Sensor & Fisika & Ridge\\
+\midrule
+Acetaldehyde & all16 & 1,289 & 1,310 \\
+Acetone & all16 & 0,657 & 1,404 \\
+Ammonia & all16 & 1,090 & 1,899 \\
+Ethanol & fallback all16 & 2,602 & 0,932 \\
+Ethylene & 11 sensor & 0,574 & 2,805 \\
+Toluene & all16 & 1,715 & 1,024 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table*}[!t]
+\caption{Per-batch log-RMSE model physics-weighted dan Ridge untuk gas yang menunjukkan kegagalan atau ketersediaan batch terbatas. Nilai lebih rendah lebih baik.}
+\label{tab:bonus_batch}\centering\scriptsize
+\begin{tabular}{lrrrr}
+\toprule
+Gas & Batch & Log-RMSE fisika & Log-RMSE Ridge & Lebih baik\\
+\midrule
+Ethanol & 3 & 4,217 & 0,701 & Ridge \\
+Ethanol & 4 & 2,533 & 1,146 & Ridge \\
+Ethanol & 5 & 2,941 & 0,807 & Ridge \\
+Ethanol & 6 & 1,650 & 1,015 & Ridge \\
+Ethanol & 7 & 1,658 & 0,796 & Ridge \\
+Ethanol & 8 & 0,239 & 1,630 & Fisika \\
+Ethanol & 9 & 1,203 & 1,573 & Fisika \\
+Ethanol & 10 & 2,953 & 0,960 & Ridge \\
+Toluene & 6 & 0,685 & 0,731 & Fisika \\
+Toluene & 7 & 1,768 & 0,988 & Ridge \\
+Toluene & 8 & 1,247 & 1,421 & Fisika \\
+Toluene & 9 & 0,776 & 1,973 & Fisika \\
+Toluene & 10 & 2,265 & 1,007 & Ridge \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\section{Diskusi, Keterbatasan, dan Kesimpulan}
+Alur pemrosesan berhasil membangun grid 100 Hz, FIR anti-aliasing dua tahap, turunan SG, fitting respons tangga, dan rekonstruksi fitur UCI 308. Part 2 lebih baik pada ethylene--methane daripada ethylene--CO, tetapi tiga kanal CO tetap gagal. Part 3 menunjukkan regularisasi fisika membantu ketika label terbatas, sedangkan pada label penuh data-only dipilih oleh validation. Part 4 memperoleh konstanta waktu stabil pada tiga sampel. Bonus menunjukkan decoder fisika bermanfaat pada sebagian gas, tetapi tidak pada ethanol.
+
+Keterbatasan utama: Part 2 bergantung pada reset keadaan tiap 1000 s dan delay transport tetap 0 s; Part 3 sensitif terhadap blok label dan seed, terutama pada fraksi 3\%; Part 4 hanya menggunakan tiga sampel; dan pada bonus, $T_s$ EMA tidak diketahui serta adaptasi bersifat batch-transductive. Setiap anggota kelompok perlu memahami implementasi, pemisahan data, hasil, dan keterbatasan sebelum presentasi maupun pengumpulan. Penggunaan AI dideklarasikan secara terbuka: alat bantu AI digunakan untuk membantu implementasi, debugging, audit konsistensi, visualisasi, dan penyuntingan bahasa. Seluruh angka pada laporan diambil dari script dan berkas hasil yang disertakan; kelompok bertanggung jawab memeriksa, mereproduksi, memahami, dan menjelaskan seluruh hasil.
+
+\balance
+\begin{thebibliography}{99}
+\bibitem{uci322} UCI Machine Learning Repository, ``Gas Sensor Array Under Dynamic Gas Mixtures,'' DOI: 10.24432/C5WP4C, accessed 2026.
+\bibitem{uci308} UCI Machine Learning Repository, ``Gas Sensor Array Under Flow Modulation,'' DOI: 10.24432/C5BG7G, accessed 2026.
+\bibitem{uci270} UCI Machine Learning Repository, ``Gas Sensor Array Drift at Different Concentrations,'' DOI: 10.24432/C5MK6M, accessed 2026.
+\bibitem{vergara2012} A. Vergara et al., ``Chemical gas sensor drift compensation using classifier ensembles,'' \emph{Sensors and Actuators B: Chemical}, vol. 166--167, pp. 320--329, 2012, doi:10.1016/j.snb.2012.01.074.
+\bibitem{rodriguez2014} I. Rodriguez-Lujan et al., ``On the calibration of sensor arrays for pattern recognition using the minimal number of experiments,'' \emph{Chemometrics and Intelligent Laboratory Systems}, vol. 130, pp. 123--134, 2014, doi:10.1016/j.chemolab.2013.10.012.
+\bibitem{raissi2019} M. Raissi, P. Perdikaris, and G. E. Karniadakis, ``Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations,'' \emph{Journal of Computational Physics}, vol. 378, pp. 686--707, 2019, doi:10.1016/j.jcp.2018.10.045.
+\bibitem{karniadakis2021} G. E. Karniadakis et al., ``Physics-informed machine learning,'' \emph{Nature Reviews Physics}, vol. 3, pp. 422--440, 2021, doi:10.1038/s42254-021-00314-5.
+\bibitem{fonollosa2015} J. Fonollosa et al., ``Reservoir computing compensates slow response of chemosensor arrays,'' \emph{Sensors and Actuators B: Chemical}, vol. 215, pp. 618--629, 2015, doi:10.1016/j.snb.2015.03.028.
+\bibitem{ziyatdinov2015flow} A. Ziyatdinov et al., ``Bioinspired early detection through gas flow modulation,'' \emph{Sensors and Actuators B: Chemical}, vol. 206, pp. 538--547, 2015, doi:10.1016/j.snb.2014.09.001.
+\bibitem{ziyatdinov2015data} A. Ziyatdinov et al., ``Data set from gas sensor array under flow modulation,'' \emph{Data in Brief}, vol. 3, pp. 131--136, 2015.
+\bibitem{savitzky1964} A. Savitzky and M. J. E. Golay, ``Smoothing and differentiation of data by simplified least squares procedures,'' \emph{Analytical Chemistry}, vol. 36, no. 8, pp. 1627--1639, 1964, doi:10.1021/ac60214a047.
+\bibitem{gustafsson1996} F. Gustafsson, ``Determining the initial states in forward-backward filtering,'' \emph{IEEE Transactions on Signal Processing}, vol. 44, no. 4, pp. 988--992, 1996, doi:10.1109/78.492552.
+\end{thebibliography}
+\end{document}

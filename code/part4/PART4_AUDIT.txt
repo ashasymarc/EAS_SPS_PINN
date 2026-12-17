@@ -1,0 +1,16 @@
+PART 4 (P3) FINAL AUDIT
+
+Assignment: EAS SPS Ganjil 2026/2027, Section 5.4.
+Dataset: UCI 308 Gas Sensor Array Under Flow Modulation.
+Selected samples: 3 (eth-1, day-1-morning), 35 (ace-0.3, day-2-afternoon), 57 (ace-0.1-eth-1, day-4-afternoon).
+Raw: 25 Hz, 7,500 points, 16 sensors, 300 seconds.
+Processed: 5 Hz, 1,500 points, custom 201-tap Hamming FIR, cutoff 2.0 Hz.
+FIR attenuation at 2.5 Hz: -59.36 dB.
+Custom FIR decimation agrees with scipy.signal.resample_poly using the same FIR coefficients to floating-point precision.
+PINN: 16 sensor outputs + softplus latent u(t), K1=1, tau_i=tau_min+exp(theta_i), tau_min=0.2 s.
+Residual: continuous-time derivative from torch.autograd.grad at random collocation points.
+Frequency: fb reference 0.075 Hz; measured peak 0.076923 Hz from 40-170 s DFT window.
+Training: seed 2026, 1,000 steps, Adam lr=0.001, 512 data points/batch, 256 random collocation points/step.
+Three selected classes/batches; tau CV mean=0.1178%, maximum=0.3060%.
+Tau-min sensitivity (sample 3): medians 2.771s, 2.783s, 2.806s for tau_min 0.05, 0.20, 0.50 s.
+Initialization check (sample 3): tau_init 3s and 8s converge to median tau 2.783s and 2.783s, respectively.

@@ -1,0 +1,129 @@
+PART 2 V3: STEADY-STATE LOW-GAS DIAGNOSTICS
+No training, fine-tuning, or checkpoint modification was performed.
+Low-gas proxy: both chamber-filtered normalized gas inputs <= 0.01.
+Dwell multipliers: (1.0, 2.0, 3.0, 5.0) times each sensor's learned tau_down.
+Free-run reset interval for validation/test: 1000 s.
+Validation: [19440,24000) s; test: [24000,end) s.
+No calibration offset is fitted or applied in V3.
+
+INTERPRETATION CAUTION:
+- Low-gas is a proxy, not an independent zero-gas reference.
+- Dwell filtering removes the initial part of each continuous low-gas run.
+- tau_down is the learned Part 2 parameter; results depend on its reliability.
+- A stable low-gas baseline after dwell filtering supports, but does not prove, baseline drift.
+- Sparse/empty 3tau or 5tau samples must be reported as insufficient evidence, not as zero drift.
+
+DATASET: ethylene_CO
+Sensor 9: learned tau_down=53.2310 s
+  train | 1tau (dwell=54s) | raw_n=2951 | steady_n=1067 (36.16%) | steady_runs=20 | median=6.740550 | SD=0.362864 | MAD=0.071542
+  train | 2tau (dwell=107s) | raw_n=2951 | steady_n=594 (20.13%) | steady_runs=8 | median=6.726456 | SD=0.309005 | MAD=0.056382
+  train | 3tau (dwell=160s) | raw_n=2951 | steady_n=219 (7.42%) | steady_runs=3 | median=6.653533 | SD=0.054840 | MAD=0.048669
+  train | 5tau (dwell=267s) | raw_n=2951 | steady_n=14 (0.47%) | steady_runs=1 | median=6.603191 | SD=0.002016 | MAD=0.001493
+  validation | 1tau (dwell=54s) | raw_n=1086 | steady_n=978 (90.06%) | steady_runs=2 | median=6.715858 | SD=0.069229 | MAD=0.039521
+  validation | 2tau (dwell=107s) | raw_n=1086 | steady_n=872 (80.29%) | steady_runs=2 | median=6.706800 | SD=0.051296 | MAD=0.031707
+  validation | 3tau (dwell=160s) | raw_n=1086 | steady_n=766 (70.53%) | steady_runs=2 | median=6.695089 | SD=0.038913 | MAD=0.023824
+  validation | 5tau (dwell=267s) | raw_n=1086 | steady_n=557 (51.29%) | steady_runs=1 | median=6.680492 | SD=0.022234 | MAD=0.010882
+  test | 1tau (dwell=54s) | raw_n=3825 | steady_n=1501 (39.24%) | steady_runs=26 | median=6.891223 | SD=0.084451 | MAD=0.064879
+  test | 2tau (dwell=107s) | raw_n=3825 | steady_n=806 (21.07%) | steady_runs=10 | median=6.844675 | SD=0.056194 | MAD=0.043418
+  test | 3tau (dwell=160s) | raw_n=3825 | steady_n=366 (9.57%) | steady_runs=5 | median=6.819854 | SD=0.037843 | MAD=0.028548
+  test | 5tau (dwell=267s) | raw_n=3825 | steady_n=71 (1.86%) | steady_runs=2 | median=6.762741 | SD=0.015211 | MAD=0.007965
+
+Sensor 10: learned tau_down=54.9361 s
+  train | 1tau (dwell=55s) | raw_n=2951 | steady_n=1047 (35.48%) | steady_runs=20 | median=6.714874 | SD=0.274501 | MAD=0.061483
+  train | 2tau (dwell=110s) | raw_n=2951 | steady_n=570 (19.32%) | steady_runs=8 | median=6.693805 | SD=0.229544 | MAD=0.040270
+  train | 3tau (dwell=165s) | raw_n=2951 | steady_n=204 (6.91%) | steady_runs=2 | median=6.668670 | SD=0.023514 | MAD=0.017592
+  train | 5tau (dwell=275s) | raw_n=2951 | steady_n=6 (0.20%) | steady_runs=1 | median=6.621524 | SD=0.001010 | MAD=0.000481
+  validation | 1tau (dwell=55s) | raw_n=1086 | steady_n=976 (89.87%) | steady_runs=2 | median=6.666483 | SD=0.088351 | MAD=0.048697
+  validation | 2tau (dwell=110s) | raw_n=1086 | steady_n=866 (79.74%) | steady_runs=2 | median=6.659109 | SD=0.065622 | MAD=0.040873
+  validation | 3tau (dwell=165s) | raw_n=1086 | steady_n=756 (69.61%) | steady_runs=2 | median=6.644013 | SD=0.049733 | MAD=0.031749
+  validation | 5tau (dwell=275s) | raw_n=1086 | steady_n=549 (50.55%) | steady_runs=1 | median=6.622734 | SD=0.029137 | MAD=0.015696
+  test | 1tau (dwell=55s) | raw_n=3825 | steady_n=1475 (38.56%) | steady_runs=26 | median=6.888528 | SD=0.100654 | MAD=0.082704
+  test | 2tau (dwell=110s) | raw_n=3825 | steady_n=776 (20.29%) | steady_runs=10 | median=6.834947 | SD=0.069421 | MAD=0.058561
+  test | 3tau (dwell=165s) | raw_n=3825 | steady_n=341 (8.92%) | steady_runs=4 | median=6.797256 | SD=0.049121 | MAD=0.037743
+  test | 5tau (dwell=275s) | raw_n=3825 | steady_n=60 (1.57%) | steady_runs=1 | median=6.729521 | SD=0.009359 | MAD=0.008130
+
+Sensor 13: learned tau_down=44.5326 s
+  train | 1tau (dwell=45s) | raw_n=2951 | steady_n=1316 (44.60%) | steady_runs=34 | median=6.621282 | SD=0.065052 | MAD=0.025149
+  train | 2tau (dwell=90s) | raw_n=2951 | steady_n=730 (24.74%) | steady_runs=8 | median=6.612308 | SD=0.052670 | MAD=0.018933
+  train | 3tau (dwell=134s) | raw_n=2951 | steady_n=378 (12.81%) | steady_runs=8 | median=6.608026 | SD=0.038979 | MAD=0.020240
+  train | 5tau (dwell=223s) | raw_n=2951 | steady_n=88 (2.98%) | steady_runs=2 | median=6.610574 | SD=0.020220 | MAD=0.005015
+  validation | 1tau (dwell=45s) | raw_n=1086 | steady_n=996 (91.71%) | steady_runs=2 | median=6.546891 | SD=0.029435 | MAD=0.022023
+  validation | 2tau (dwell=90s) | raw_n=1086 | steady_n=906 (83.43%) | steady_runs=2 | median=6.541543 | SD=0.026270 | MAD=0.017997
+  validation | 3tau (dwell=134s) | raw_n=1086 | steady_n=818 (75.32%) | steady_runs=2 | median=6.535252 | SD=0.022896 | MAD=0.014498
+  validation | 5tau (dwell=223s) | raw_n=1086 | steady_n=640 (58.93%) | steady_runs=2 | median=6.528166 | SD=0.014949 | MAD=0.009778
+  test | 1tau (dwell=45s) | raw_n=3825 | steady_n=1823 (47.66%) | steady_runs=42 | median=6.526888 | SD=0.027627 | MAD=0.020197
+  test | 2tau (dwell=90s) | raw_n=3825 | steady_n=987 (25.80%) | steady_runs=11 | median=6.508370 | SD=0.024222 | MAD=0.021076
+  test | 3tau (dwell=134s) | raw_n=3825 | steady_n=551 (14.41%) | steady_runs=9 | median=6.495047 | SD=0.019465 | MAD=0.012802
+  test | 5tau (dwell=223s) | raw_n=3825 | steady_n=159 (4.16%) | steady_runs=2 | median=6.480376 | SD=0.008399 | MAD=0.007159
+
+Sensor 14: learned tau_down=40.3661 s
+  train | 1tau (dwell=41s) | raw_n=2951 | steady_n=1454 (49.27%) | steady_runs=35 | median=6.709587 | SD=0.050046 | MAD=0.028569
+  train | 2tau (dwell=81s) | raw_n=2951 | steady_n=802 (27.18%) | steady_runs=8 | median=6.691292 | SD=0.040830 | MAD=0.020987
+  train | 3tau (dwell=122s) | raw_n=2951 | steady_n=474 (16.06%) | steady_runs=8 | median=6.686034 | SD=0.035074 | MAD=0.020591
+  train | 5tau (dwell=202s) | raw_n=2951 | steady_n=130 (4.41%) | steady_runs=2 | median=6.684480 | SD=0.020438 | MAD=0.006667
+  validation | 1tau (dwell=41s) | raw_n=1086 | steady_n=1004 (92.45%) | steady_runs=2 | median=6.619584 | SD=0.031144 | MAD=0.021818
+  validation | 2tau (dwell=81s) | raw_n=1086 | steady_n=924 (85.08%) | steady_runs=2 | median=6.615275 | SD=0.025798 | MAD=0.018837
+  validation | 3tau (dwell=122s) | raw_n=1086 | steady_n=842 (77.53%) | steady_runs=2 | median=6.611617 | SD=0.022053 | MAD=0.016924
+  validation | 5tau (dwell=202s) | raw_n=1086 | steady_n=682 (62.80%) | steady_runs=2 | median=6.603145 | SD=0.015358 | MAD=0.009744
+  test | 1tau (dwell=41s) | raw_n=3825 | steady_n=1991 (52.05%) | steady_runs=42 | median=6.631177 | SD=0.032520 | MAD=0.024308
+  test | 2tau (dwell=81s) | raw_n=3825 | steady_n=1086 (28.39%) | steady_runs=11 | median=6.605481 | SD=0.027755 | MAD=0.023981
+  test | 3tau (dwell=122s) | raw_n=3825 | steady_n=659 (17.23%) | steady_runs=9 | median=6.592714 | SD=0.022491 | MAD=0.012907
+  test | 5tau (dwell=202s) | raw_n=3825 | steady_n=220 (5.75%) | steady_runs=3 | median=6.579683 | SD=0.010634 | MAD=0.007125
+
+DATASET: ethylene_methane
+Sensor 9: learned tau_down=95.5598 s
+  train | 1tau (dwell=96s) | raw_n=3197 | steady_n=884 (27.65%) | steady_runs=9 | median=8.096604 | SD=0.024333 | MAD=0.009496
+  train | 2tau (dwell=192s) | raw_n=3197 | steady_n=304 (9.51%) | steady_runs=2 | median=8.102964 | SD=0.009775 | MAD=0.005203
+  train | 3tau (dwell=287s) | raw_n=3197 | steady_n=148 (4.63%) | steady_runs=1 | median=8.101749 | SD=0.003029 | MAD=0.002761
+  train | 5tau (dwell=478s) | raw_n=3197 | steady_n=0 (0.00%) | steady_runs=0 | median=nan | SD=nan | MAD=nan
+  validation | 1tau (dwell=96s) | raw_n=1153 | steady_n=410 (35.56%) | steady_runs=7 | median=8.118129 | SD=0.010081 | MAD=0.009633
+  validation | 2tau (dwell=192s) | raw_n=1153 | steady_n=68 (5.90%) | steady_runs=1 | median=8.104690 | SD=0.000874 | MAD=0.000631
+  validation | 3tau (dwell=287s) | raw_n=1153 | steady_n=0 (0.00%) | steady_runs=0 | median=nan | SD=nan | MAD=nan
+  validation | 5tau (dwell=478s) | raw_n=1153 | steady_n=0 (0.00%) | steady_runs=0 | median=nan | SD=nan | MAD=nan
+  test | 1tau (dwell=96s) | raw_n=4312 | steady_n=1509 (35.00%) | steady_runs=13 | median=8.132195 | SD=0.015567 | MAD=0.011072
+  test | 2tau (dwell=192s) | raw_n=4312 | steady_n=545 (12.64%) | steady_runs=6 | median=8.125896 | SD=0.010044 | MAD=0.007176
+  test | 3tau (dwell=287s) | raw_n=4312 | steady_n=104 (2.41%) | steady_runs=2 | median=8.119057 | SD=0.003324 | MAD=0.001200
+  test | 5tau (dwell=478s) | raw_n=4312 | steady_n=0 (0.00%) | steady_runs=0 | median=nan | SD=nan | MAD=nan
+
+Sensor 10: learned tau_down=97.2627 s
+  train | 1tau (dwell=98s) | raw_n=3197 | steady_n=866 (27.09%) | steady_runs=9 | median=7.877760 | SD=0.022736 | MAD=0.008438
+  train | 2tau (dwell=195s) | raw_n=3197 | steady_n=298 (9.32%) | steady_runs=2 | median=7.883753 | SD=0.008609 | MAD=0.004872
+  train | 3tau (dwell=292s) | raw_n=3197 | steady_n=143 (4.47%) | steady_runs=1 | median=7.882298 | SD=0.002800 | MAD=0.002531
+  train | 5tau (dwell=487s) | raw_n=3197 | steady_n=0 (0.00%) | steady_runs=0 | median=nan | SD=nan | MAD=nan
+  validation | 1tau (dwell=98s) | raw_n=1153 | steady_n=396 (34.35%) | steady_runs=7 | median=7.897632 | SD=0.008410 | MAD=0.007408
+  validation | 2tau (dwell=195s) | raw_n=1153 | steady_n=65 (5.64%) | steady_runs=1 | median=7.885832 | SD=0.001008 | MAD=0.000610
+  validation | 3tau (dwell=292s) | raw_n=1153 | steady_n=0 (0.00%) | steady_runs=0 | median=nan | SD=nan | MAD=nan
+  validation | 5tau (dwell=487s) | raw_n=1153 | steady_n=0 (0.00%) | steady_runs=0 | median=nan | SD=nan | MAD=nan
+  test | 1tau (dwell=98s) | raw_n=4312 | steady_n=1483 (34.39%) | steady_runs=13 | median=7.911125 | SD=0.014255 | MAD=0.009962
+  test | 2tau (dwell=195s) | raw_n=4312 | steady_n=527 (12.22%) | steady_runs=6 | median=7.905504 | SD=0.009233 | MAD=0.006998
+  test | 3tau (dwell=292s) | raw_n=4312 | steady_n=94 (2.18%) | steady_runs=2 | median=7.898897 | SD=0.001952 | MAD=0.001072
+  test | 5tau (dwell=487s) | raw_n=4312 | steady_n=0 (0.00%) | steady_runs=0 | median=nan | SD=nan | MAD=nan
+
+Sensor 13: learned tau_down=29.3943 s
+  train | 1tau (dwell=30s) | raw_n=3197 | steady_n=2080 (65.06%) | steady_runs=36 | median=6.376365 | SD=0.161641 | MAD=0.131158
+  train | 2tau (dwell=59s) | raw_n=3197 | steady_n=1247 (39.01%) | steady_runs=12 | median=6.342986 | SD=0.118771 | MAD=0.107203
+  train | 3tau (dwell=89s) | raw_n=3197 | steady_n=947 (29.62%) | steady_runs=9 | median=6.294982 | SD=0.099496 | MAD=0.095287
+  train | 5tau (dwell=147s) | raw_n=3197 | steady_n=434 (13.58%) | steady_runs=6 | median=6.203449 | SD=0.062183 | MAD=0.033135
+  validation | 1tau (dwell=30s) | raw_n=1153 | steady_n=906 (78.58%) | steady_runs=8 | median=6.425214 | SD=0.151350 | MAD=0.127831
+  validation | 2tau (dwell=59s) | raw_n=1153 | steady_n=674 (58.46%) | steady_runs=8 | median=6.392474 | SD=0.120114 | MAD=0.106667
+  validation | 3tau (dwell=89s) | raw_n=1153 | steady_n=459 (39.81%) | steady_runs=7 | median=6.362987 | SD=0.096494 | MAD=0.081702
+  validation | 5tau (dwell=147s) | raw_n=1153 | steady_n=145 (12.58%) | steady_runs=3 | median=6.328225 | SD=0.043764 | MAD=0.039027
+  test | 1tau (dwell=30s) | raw_n=4312 | steady_n=3022 (70.08%) | steady_runs=43 | median=6.297818 | SD=0.175894 | MAD=0.090500
+  test | 2tau (dwell=59s) | raw_n=4312 | steady_n=2011 (46.64%) | steady_runs=16 | median=6.248500 | SD=0.131473 | MAD=0.050425
+  test | 3tau (dwell=89s) | raw_n=4312 | steady_n=1600 (37.11%) | steady_runs=13 | median=6.230347 | SD=0.109738 | MAD=0.037248
+  test | 5tau (dwell=147s) | raw_n=4312 | steady_n=860 (19.94%) | steady_runs=11 | median=6.207485 | SD=0.074036 | MAD=0.022239
+
+Sensor 14: learned tau_down=29.3525 s
+  train | 1tau (dwell=30s) | raw_n=3197 | steady_n=2080 (65.06%) | steady_runs=36 | median=6.350355 | SD=0.172524 | MAD=0.134852
+  train | 2tau (dwell=59s) | raw_n=3197 | steady_n=1247 (39.01%) | steady_runs=12 | median=6.316337 | SD=0.127254 | MAD=0.111780
+  train | 3tau (dwell=89s) | raw_n=3197 | steady_n=947 (29.62%) | steady_runs=9 | median=6.270791 | SD=0.106668 | MAD=0.100406
+  train | 5tau (dwell=147s) | raw_n=3197 | steady_n=434 (13.58%) | steady_runs=6 | median=6.164507 | SD=0.069123 | MAD=0.038895
+  validation | 1tau (dwell=30s) | raw_n=1153 | steady_n=906 (78.58%) | steady_runs=8 | median=6.408032 | SD=0.160027 | MAD=0.132675
+  validation | 2tau (dwell=59s) | raw_n=1153 | steady_n=674 (58.46%) | steady_runs=8 | median=6.372248 | SD=0.126032 | MAD=0.113859
+  validation | 3tau (dwell=89s) | raw_n=1153 | steady_n=459 (39.81%) | steady_runs=7 | median=6.332016 | SD=0.101245 | MAD=0.087252
+  validation | 5tau (dwell=147s) | raw_n=1153 | steady_n=145 (12.58%) | steady_runs=3 | median=6.294114 | SD=0.047023 | MAD=0.037396
+  test | 1tau (dwell=30s) | raw_n=4312 | steady_n=3022 (70.08%) | steady_runs=43 | median=6.281477 | SD=0.187030 | MAD=0.106044
+  test | 2tau (dwell=59s) | raw_n=4312 | steady_n=2011 (46.64%) | steady_runs=16 | median=6.220446 | SD=0.138462 | MAD=0.059149
+  test | 3tau (dwell=89s) | raw_n=4312 | steady_n=1600 (37.11%) | steady_runs=13 | median=6.199486 | SD=0.115370 | MAD=0.042709
+  test | 5tau (dwell=147s) | raw_n=4312 | steady_n=860 (19.94%) | steady_runs=11 | median=6.171515 | SD=0.077948 | MAD=0.024736
+

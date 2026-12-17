@@ -1,0 +1,3 @@
+dataset,variant,W_s,tau_mode,chamber,epochs_completed,best_epoch,validation_mse,mean_r2_train,mean_r2_validation,mean_r2_test,training_seconds
+ethylene_CO,main_asymmetric_chamber_W300,300,asymmetric,True,300,240,0.022533543407917023,0.8221297592664906,0.8228479275712597,0.5886900385615218,29.251609563827515
+ethylene_methane,main_asymmetric_chamber_W300,300,asymmetric,True,300,270,0.01002404186874628,0.9141058798923243,0.9419559058096905,0.8827738444166967,29.344531297683716

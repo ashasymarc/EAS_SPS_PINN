@@ -1,0 +1,28 @@
+{
+  "n_samples": 13910,
+  "n_features": 128,
+  "n_batches": 10,
+  "batch_counts": {
+    "1": 445,
+    "2": 1244,
+    "3": 1586,
+    "4": 161,
+    "5": 197,
+    "6": 2300,
+    "7": 3613,
+    "8": 294,
+    "9": 470,
+    "10": 3600
+  },
+  "gas_counts": {
+    "ethanol": 2565,
+    "ethylene": 2926,
+    "ammonia": 1641,
+    "acetaldehyde": 1936,
+    "acetone": 3009,
+    "toluene": 1833
+  },
+  "concentration_min_ppmv": 1.0,
+  "concentration_max_ppmv": 1000.0,
+  "feature_layout": "Per sensor: DR, normalized_DR, EMAi_0.001, EMAi_0.01, EMAi_0.1, EMAd_0.001, EMAd_0.01, EMAd_0.1"
+}

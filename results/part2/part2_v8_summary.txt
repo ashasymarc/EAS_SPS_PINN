@@ -1,0 +1,79 @@
+PART 2 V8: ROBUSTNESS OF TIME-ADJUSTED EVENT-LEVEL ASSOCIATIONS
+Input: part2_v6_common_events_with_history.csv
+No model loading, training, calibration, or checkpoint modification.
+Freedman-Lane residual permutations: 9999
+Random seed: 20261213
+
+INPUT AUDIT
+         dataset  n_events  n_train  n_validation  n_test  duplicate_dataset_split_event_id  missing_event_start_s  event_time_strictly_increasing_after_sort  n_events_with_missing_sensor_outcome
+     ethylene_CO        19        8             2       9                                 0                      0                                       True                                     0
+ethylene_methane         9        2             1       6                                 0                      0                                       True                                     0
+
+TIME TREND SUMMARY
+         dataset outcome  n_events  spearman_rho_vs_event_time  theil_sen_slope_lnG_per_1000s
+     ethylene_CO      S9        19                    0.847368                       0.009141
+     ethylene_CO     S10        19                    0.803509                       0.009985
+     ethylene_CO     S13        19                   -0.963158                      -0.005902
+     ethylene_CO     S14        19                   -0.963158                      -0.005058
+     ethylene_CO  S9-S10        19                    0.101754                       0.000036
+     ethylene_CO  S9-S13        19                    0.917544                       0.013751
+     ethylene_CO  S9-S14        19                    0.922807                       0.012839
+     ethylene_CO S10-S13        19                    0.885965                       0.014764
+     ethylene_CO S10-S14        19                    0.880702                       0.014039
+     ethylene_CO S13-S14        19                   -0.708772                      -0.001066
+ethylene_methane      S9         9                    0.850000                       0.001663
+ethylene_methane     S10         9                    0.883333                       0.001597
+ethylene_methane     S13         9                   -0.400000                      -0.003006
+ethylene_methane     S14         9                   -0.300000                      -0.003373
+ethylene_methane  S9-S10         9                    0.550000                       0.000088
+ethylene_methane  S9-S13         9                    0.550000                       0.003649
+ethylene_methane  S9-S14         9                    0.583333                       0.004187
+ethylene_methane S10-S13         9                    0.583333                       0.003540
+ethylene_methane S10-S14         9                    0.583333                       0.004312
+ethylene_methane S13-S14         9                    0.250000                       0.000223
+
+TOP TIME-ADJUSTED ASSOCIATIONS BY DATASET
+
+ethylene_CO
+outcome     exposure_feature  n_events  raw_spearman_rho  exposure_time_spearman_rho  partial_spearman_rho_controlling_time  freedman_lane_permutation_p  partial_q_bh_within_dataset  loocv_rmse_improvement_pct  loeo_sign_consistency  loeo_partial_rho_min  loeo_partial_rho_max most_influential_omitted_event
+ S9-S10  gas_e_pre_max_1000s        19          0.504087                   -0.483566                               0.635409                       0.0054                     0.553000                   20.457379               1.000000              0.580542              0.717681                        test:39
+ S9-S10    gas_x_pre_max_60s        19         -0.530612                    0.347796                              -0.606839                       0.0079                     0.553000                   19.219954               1.000000             -0.706914             -0.543777                   validation:1
+ S9-S14  gas_x_pre_max_1000s        19          0.314158                    0.137836                               0.489961                       0.0384                     0.952737                    5.501967               1.000000              0.380750              0.571427                       train:26
+    S14   gas_x_pre_mean_60s        19         -0.612479                    0.521969                              -0.478393                       0.0387                     0.952737                   -1.508755               1.000000             -0.550642             -0.079920                   validation:1
+ S9-S10    gas_e_pre_max_60s        19          0.343009                   -0.508357                               0.460777                       0.0573                     0.952737                    5.627576               1.000000              0.378402              0.663601                   validation:1
+    S10  gas_x_pre_max_1000s        19          0.382180                    0.137836                               0.460352                       0.0555                     0.952737                    3.349269               1.000000              0.330904              0.601312                   validation:1
+S13-S14 gas_e_pre_mean_1800s        19          0.078947                   -0.505263                              -0.458580                       0.0531                     0.952737                    4.842874               1.000000             -0.581600             -0.341236                        test:16
+    S13  gas_x_pre_mean_300s        19         -0.364616                    0.256647                              -0.451756                       0.0522                     0.952737                   -1.978761               1.000000             -0.545771             -0.108105                   validation:1
+ S9-S10  gas_x_pre_max_1000s        19         -0.417087                    0.137836                              -0.437538                       0.0664                     0.952737                    6.666801               1.000000             -0.544451             -0.359874                       train:14
+ S9-S10  gas_x_pre_mean_300s        19         -0.389396                    0.256647                              -0.432154                       0.0735                     0.952737                    0.624597               1.000000             -0.712583             -0.367227                   validation:1
+     S9  gas_x_pre_max_1000s        19          0.338324                    0.137836                               0.421203                       0.0784                     0.952737                    2.715981               1.000000              0.345520              0.558299                   validation:1
+    S13   gas_x_pre_mean_60s        19         -0.594904                    0.521969                              -0.401780                       0.0963                     0.952737                   -4.820951               0.947368             -0.482549              0.073304                   validation:1
+ S9-S10  gas_x_pre_mean_600s        19         -0.394706                   -0.042480                              -0.392775                       0.1080                     0.952737                    0.397058               1.000000             -0.592960             -0.306530                   validation:1
+    S10  gas_e_pre_max_1000s        19         -0.588845                   -0.483566                              -0.384395                       0.1123                     0.952737                    2.911011               1.000000             -0.475496             -0.218317                       train:26
+S10-S13  gas_e_pre_max_1000s        19         -0.584384                   -0.483566                              -0.384210                       0.1141                     0.952737                    2.284362               1.000000             -0.465706             -0.217977                       train:26
+
+ethylene_methane
+outcome    exposure_feature  n_events  raw_spearman_rho  exposure_time_spearman_rho  partial_spearman_rho_controlling_time  freedman_lane_permutation_p  partial_q_bh_within_dataset  loocv_rmse_improvement_pct  loeo_sign_consistency  loeo_partial_rho_min  loeo_partial_rho_max most_influential_omitted_event
+    S14 gas_x_pre_mean_300s         9          0.916667                   -0.283333                               0.909076                       0.0015                     0.092000                   59.505105                    1.0              0.756944              0.957884                       train:38
+    S14   gas_e_pre_max_60s         9         -0.912142                    0.326363                              -0.902992                       0.0022                     0.092000                   49.299463                    1.0             -0.969896             -0.724399                       train:38
+    S13 gas_x_pre_mean_300s         9          0.900000                   -0.283333                               0.894999                       0.0025                     0.092000                   56.894089                    1.0              0.756944              0.955239                       train:38
+ S9-S14 gas_x_pre_mean_600s         9         -0.900000                   -0.416667                              -0.889725                       0.0046                     0.092000                   36.799643                    1.0             -1.000000             -0.834074                       train:14
+S10-S13 gas_x_pre_mean_600s         9         -0.900000                   -0.416667                              -0.889725                       0.0046                     0.092000                   36.799643                    1.0             -1.000000             -0.834074                       train:14
+S10-S14 gas_x_pre_mean_600s         9         -0.900000                   -0.416667                              -0.889725                       0.0046                     0.092000                   36.799643                    1.0             -1.000000             -0.834074                       train:14
+    S13   gas_e_pre_max_60s         9         -0.895405                    0.326363                              -0.882873                       0.0032                     0.092000                   44.737589                    1.0             -0.952717             -0.724399                       train:38
+ S9-S13 gas_x_pre_mean_600s         9         -0.883333                   -0.416667                              -0.861636                       0.0058                     0.101500                   32.591401                    1.0             -0.969299             -0.789963                       train:14
+ S9-S13  gas_e_pre_mean_60s         9          0.887037                    0.610884                               0.833389                       0.0115                     0.161467                   38.248958                    1.0              0.724430              0.933749                        test:17
+ S9-S14   gas_e_pre_max_60s         9          0.811723                    0.326363                               0.809296                       0.0143                     0.161467                   35.435598                    1.0              0.724399              0.881313                       train:38
+S10-S13   gas_e_pre_max_60s         9          0.811723                    0.326363                               0.809296                       0.0143                     0.161467                   35.435598                    1.0              0.724399              0.881313                       train:38
+S10-S14   gas_e_pre_max_60s         9          0.811723                    0.326363                               0.809296                       0.0143                     0.161467                   35.435598                    1.0              0.724399              0.881313                       train:38
+ S9-S14 gas_x_pre_mean_300s         9         -0.783333                   -0.283333                              -0.793448                       0.0173                     0.161467                   31.200508                    1.0             -0.927902             -0.682427                        test:25
+S10-S13 gas_x_pre_mean_300s         9         -0.783333                   -0.283333                              -0.793448                       0.0173                     0.161467                   31.200508                    1.0             -0.927902             -0.682427                        test:25
+S10-S14 gas_x_pre_mean_300s         9         -0.783333                   -0.283333                              -0.793448                       0.0173                     0.161467                   31.200508                    1.0             -0.927902             -0.682427                        test:25
+
+INTERPRETATION AND LIMITATIONS
+- Partial Spearman controls ranked event chronology, not every possible confounder.
+- Freedman-Lane permutation p-values assume exchangeable residuals; serial dependence between chronological events may violate this assumption. Treat p/q values as exploratory.
+- Benjamini-Hochberg q-values control the multiple-testing burden only under their usual dependence assumptions; exposure windows are correlated.
+- LOEO sign consistency shows sensitivity to removing one event; it is not an independent replication or a confidence interval.
+- LOOCV rank-space comparison is computed fold-by-fold using training-only ranks to avoid global-rank leakage. With small event counts, it remains noisy.
+- The event counts, especially ethylene_methane (9 total), are too small for strong confirmatory claims. Associations do not establish causality.

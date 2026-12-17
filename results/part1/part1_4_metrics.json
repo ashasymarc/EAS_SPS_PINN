@@ -1,0 +1,176 @@
+{
+  "dataset": "UCI 322 ethylene_CO 1 Hz cache",
+  "analysis_window_s": [
+    14000.0,
+    15199.0
+  ],
+  "sampling_rate_hz": 1.0,
+  "channels_sensor_numbers_1_based": [
+    4,
+    5,
+    9
+  ],
+  "window_lengths_samples": [
+    11,
+    21
+  ],
+  "window_spans_seconds": [
+    10.0,
+    20.0
+  ],
+  "polyorder": 3,
+  "derivative_method": "Savitzky-Golay first derivative from local polynomial least squares; custom implementation, valid-only edges",
+  "finite_difference_method": "Centered endpoint finite difference over the same total window span",
+  "noise_proxy": "RMS of derivative PSD integrated from 0.10 Hz to Nyquist (0.50 Hz); this is a high-frequency roughness proxy, not pure noise",
+  "signal_representation": "Sensor values used as stored in UCI 322 cache; no extra log or conductance transform is applied in this preprocessing comparison.",
+  "channels": {
+    "sensor_04": {
+      "11": {
+        "window_length_samples": 11,
+        "window_span_seconds": 10.0,
+        "savitzky_golay": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 3.827738556873096,
+          "derivative_std": 51.80416899359978,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "finite_difference": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 0.8714863133614091,
+          "derivative_std": 48.70635024474436,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "sg_to_fd_hf_rms_ratio": 4.392195836225045,
+        "sg_noise_reduction_percent": -339.2195836225045,
+        "n_derivative_samples": 1190
+      },
+      "21": {
+        "window_length_samples": 21,
+        "window_span_seconds": 20.0,
+        "savitzky_golay": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 0.49843174509526206,
+          "derivative_std": 50.68924797584983,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "finite_difference": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 0.5271688527263961,
+          "derivative_std": 44.838512682898156,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "sg_to_fd_hf_rms_ratio": 0.9454878498938009,
+        "sg_noise_reduction_percent": 5.451215010619914,
+        "n_derivative_samples": 1180
+      }
+    },
+    "sensor_05": {
+      "11": {
+        "window_length_samples": 11,
+        "window_span_seconds": 10.0,
+        "savitzky_golay": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 3.098611023633023,
+          "derivative_std": 16.088254135106116,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "finite_difference": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 0.7607193854237865,
+          "derivative_std": 13.787359010012421,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "sg_to_fd_hf_rms_ratio": 4.07326417994045,
+        "sg_noise_reduction_percent": -307.326417994045,
+        "n_derivative_samples": 1190
+      },
+      "21": {
+        "window_length_samples": 21,
+        "window_span_seconds": 20.0,
+        "savitzky_golay": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 0.4187149731685743,
+          "derivative_std": 14.75425640637607,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "finite_difference": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 0.4428138829389521,
+          "derivative_std": 11.973087146111865,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "sg_to_fd_hf_rms_ratio": 0.9455777908081077,
+        "sg_noise_reduction_percent": 5.442220919189234,
+        "n_derivative_samples": 1180
+      }
+    },
+    "sensor_09": {
+      "11": {
+        "window_length_samples": 11,
+        "window_span_seconds": 10.0,
+        "savitzky_golay": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 0.21507304665110194,
+          "derivative_std": 4.478235215648335,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "finite_difference": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 0.08227372103753815,
+          "derivative_std": 4.383958049185529,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "sg_to_fd_hf_rms_ratio": 2.614115952686434,
+        "sg_noise_reduction_percent": -161.41159526864342,
+        "n_derivative_samples": 1190
+      },
+      "21": {
+        "window_length_samples": 21,
+        "window_span_seconds": 20.0,
+        "savitzky_golay": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 0.0331851378133961,
+          "derivative_std": 4.467553553545021,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "finite_difference": {
+          "hf_band_low_hz": 0.1,
+          "hf_band_high_hz": 0.5,
+          "hf_derivative_rms": 0.04001104208435065,
+          "derivative_std": 4.233924827136232,
+          "welch_nperseg": 256,
+          "welch_frequency_resolution_hz": 0.00390625
+        },
+        "sg_to_fd_hf_rms_ratio": 0.8293994878572698,
+        "sg_noise_reduction_percent": 17.06005121427302,
+        "n_derivative_samples": 1180
+      }
+    }
+  },
+  "figures": {
+    "derivative_comparison": "figures\\part1\\part1_4_derivative_comparison.png",
+    "derivative_noise": "figures\\part1\\part1_4_derivative_noise.png"
+  }
+}

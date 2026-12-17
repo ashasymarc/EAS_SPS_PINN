@@ -1,0 +1,7 @@
+dataset,fraction,lambda,validation_objective_mean
+ethylene_CO,0.03,0.01,0.032516286397973666
+ethylene_CO,0.1,0.001,0.024824163566032998
+ethylene_CO,1.0,0.0,0.009224027395248366
+ethylene_methane,0.03,0.01,0.0372135825455188
+ethylene_methane,0.1,0.01,0.023707477996746634
+ethylene_methane,1.0,0.0,0.010511944070458334

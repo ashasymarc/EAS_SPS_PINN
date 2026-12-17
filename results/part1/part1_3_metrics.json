@@ -1,0 +1,81 @@
+{
+  "method": "custom Kaiser-window FIR + overlap-save + zero-phase alignment",
+  "decimation": [
+    100,
+    10,
+    1
+  ],
+  "stage1": {
+    "sampling_rate_hz": 100.0,
+    "passband_edge_hz": 4.0,
+    "stopband_edge_hz": 5.0,
+    "num_taps": 503,
+    "group_delay_samples": 251,
+    "group_delay_seconds": 2.51,
+    "passband_min_db": -0.0007868215344786255,
+    "passband_max_db": 0.0008980174410032271,
+    "stopband_max_db": -79.35330016124455,
+    "minimum_stopband_attenuation_db": 79.35330016124455
+  },
+  "stage2": {
+    "sampling_rate_hz": 10.0,
+    "passband_edge_hz": 0.1,
+    "stopband_edge_hz": 0.5,
+    "num_taps": 127,
+    "group_delay_samples": 63,
+    "group_delay_seconds": 6.3,
+    "passband_min_db": -0.0018431890301421677,
+    "passband_max_db": 0.0,
+    "stopband_max_db": -77.90770954195344,
+    "minimum_stopband_attenuation_db": 77.90770954195344
+  },
+  "stage2_passband_selection": {
+    "max_f99_baseband_from_part1_2_hz": 0.042724609375,
+    "guard_factor": 1.5,
+    "selected_passband_hz": 0.1,
+    "stopband_hz": 0.5
+  },
+  "comparison_with_scipy": {
+    "sensor_04": {
+      "stage1_max_abs_error": 1.7280399333685637e-11,
+      "stage2_max_abs_error": 8.185452315956354e-12,
+      "stage2_rmse": 1.885100097444871e-12,
+      "comparison_samples_stage2": 1200
+    },
+    "sensor_05": {
+      "stage1_max_abs_error": 7.73070496506989e-12,
+      "stage2_max_abs_error": 3.183231456205249e-12,
+      "stage2_rmse": 7.805300363278911e-13,
+      "comparison_samples_stage2": 1200
+    },
+    "sensor_09": {
+      "stage1_max_abs_error": 3.410605131648481e-12,
+      "stage2_max_abs_error": 2.0463630789890885e-12,
+      "stage2_rmse": 4.617164796794448e-13,
+      "comparison_samples_stage2": 1200
+    }
+  },
+  "caches": {
+    "ethylene_CO": {
+      "path": "processed\\uci322\\ethylene_CO_1Hz.npz",
+      "n_samples": 42088,
+      "n_columns": 19,
+      "time_start_s": 0.0,
+      "time_end_s": 42087.0
+    },
+    "ethylene_methane": {
+      "path": "processed\\uci322\\ethylene_methane_1Hz.npz",
+      "n_samples": 41791,
+      "n_columns": 19,
+      "time_start_s": 0.0,
+      "time_end_s": 41790.0
+    }
+  },
+  "channel_02_policy": "Retained in cache for traceability; must be explicitly excluded from sensor-model fitting because the assignment flags it as faulty.",
+  "warmup_policy": "The full 1 Hz cache is retained. Samples before t=1200 s must be excluded from model training, as required by the assignment.",
+  "filter_response_figure": "figures\\part1\\part1_3_fir_responses.png",
+  "comparison_window_s": [
+    14000.0,
+    15200.0
+  ]
+}

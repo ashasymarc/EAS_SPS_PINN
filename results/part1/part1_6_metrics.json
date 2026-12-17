@@ -1,0 +1,306 @@
+{
+  "dataset": "UCI 308 Gas Sensor Array Under Flow Modulation",
+  "sample": 3,
+  "experiment": 102,
+  "label": "eth-1",
+  "gas": "ethanol",
+  "acetone_concentration_vol_percent": 0.0,
+  "ethanol_concentration_vol_percent": 1.0,
+  "sampling_rate_hz": 25.0,
+  "record_duration_s": 300.0,
+  "sensor_count": 16,
+  "breathing_frequency": {
+    "fb_hz": 0.07692307692307693,
+    "period_s": 13.0,
+    "harmonics": [
+      {
+        "harmonic": 1,
+        "expected_frequency_hz": 0.07692307692307693,
+        "peak_frequency_hz": 0.07692307692307693,
+        "peak_offset_hz": 0.0,
+        "relative_mean_amplitude": 0.9448182682927768
+      },
+      {
+        "harmonic": 2,
+        "expected_frequency_hz": 0.15384615384615385,
+        "peak_frequency_hz": 0.14615384615384616,
+        "peak_offset_hz": -0.007692307692307693,
+        "relative_mean_amplitude": 0.17207079015456292
+      },
+      {
+        "harmonic": 3,
+        "expected_frequency_hz": 0.23076923076923078,
+        "peak_frequency_hz": 0.2230769230769231,
+        "peak_offset_hz": -0.007692307692307693,
+        "relative_mean_amplitude": 0.060165819660018625
+      }
+    ],
+    "frequency_resolution_hz": 0.007692307692307693,
+    "dft_window_s": [
+      40.0,
+      170.0
+    ],
+    "dft_window_samples": 3250,
+    "window": "Hann",
+    "detrend": "linear",
+    "method": "exact-length DFT via Bluestein convolution and radix-2 FFT"
+  },
+  "preprocessing": {
+    "median_filter_window_samples": 5,
+    "median_filter_window_seconds": 0.2,
+    "butterworth_order": 3,
+    "lowpass_cutoff_hz": 0.01,
+    "highpass_cutoff_hz": 0.07,
+    "phase": "zero-phase forward-backward filtering",
+    "implementation": "custom bilinear-transform SOS Butterworth + custom SOS forward-backward filter"
+  },
+  "feature_reconstruction": {
+    "cycles": 13,
+    "cycle_period_s": 13.0,
+    "cycle_start_s": 0.0,
+    "Ahf_definition": "maximum absolute high-pass value within each respiratory cycle",
+    "Alf_definition": "absolute low-pass value at the same sample index where Ahf is measured",
+    "comparison": "reconstructed features compared with features.csv for all 16 sensors and 13 cycles"
+  },
+  "feature_comparison_all_sensors": {
+    "Alf": {
+      "mae": 0.08414801746359099,
+      "rmse": 0.1419087496846012,
+      "r2": 0.9554985866384552,
+      "pearson_r": 0.9859253847407926,
+      "bias_hat_minus_reference": 0.08038880130401195
+    },
+    "Ahf": {
+      "mae": 0.004163584461788299,
+      "rmse": 0.006338101859823765,
+      "r2": 0.8588794523637406,
+      "pearson_r": 0.9329039354327329,
+      "bias_hat_minus_reference": 0.0013740797909307274
+    }
+  },
+  "feature_comparison_per_sensor": [
+    {
+      "sensor": 1,
+      "Alf_mae": 0.02857498053052286,
+      "Alf_rmse": 0.0412294884419979,
+      "Alf_r2": 0.9576766827886263,
+      "Alf_pearson_r": 0.9950048617441182,
+      "Alf_bias_hat_minus_reference": 0.0276511812769979,
+      "Ahf_mae": 0.001012940862351234,
+      "Ahf_rmse": 0.0013474140856564922,
+      "Ahf_r2": 0.7882877823461969,
+      "Ahf_pearson_r": 0.9945169611488879,
+      "Ahf_bias_hat_minus_reference": -0.0006651573155963907
+    },
+    {
+      "sensor": 2,
+      "Alf_mae": 0.0344135595621629,
+      "Alf_rmse": 0.04770883149398607,
+      "Alf_r2": 0.9561491157998389,
+      "Alf_pearson_r": 0.9941312173092647,
+      "Alf_bias_hat_minus_reference": 0.03384060564611602,
+      "Ahf_mae": 0.0021197125872494437,
+      "Ahf_rmse": 0.0021936439225066565,
+      "Ahf_r2": -1.0510550310362161,
+      "Ahf_pearson_r": 0.9305732253894906,
+      "Ahf_bias_hat_minus_reference": 0.0021197125872494437
+    },
+    {
+      "sensor": 3,
+      "Alf_mae": 0.07497598611159101,
+      "Alf_rmse": 0.10999244808368881,
+      "Alf_r2": 0.9341668809228234,
+      "Alf_pearson_r": 0.9906032872102997,
+      "Alf_bias_hat_minus_reference": 0.06596303866550914,
+      "Ahf_mae": 0.0023098823681938444,
+      "Ahf_rmse": 0.0027685257295460533,
+      "Ahf_r2": 0.832049103509754,
+      "Ahf_pearson_r": 0.9688522723568143,
+      "Ahf_bias_hat_minus_reference": 0.0007144547382354304
+    },
+    {
+      "sensor": 4,
+      "Alf_mae": 0.1359433822762074,
+      "Alf_rmse": 0.199878183907826,
+      "Alf_r2": 0.9338364426318259,
+      "Alf_pearson_r": 0.9940820634570656,
+      "Alf_bias_hat_minus_reference": 0.12480231980176802,
+      "Ahf_mae": 0.003474190430874757,
+      "Ahf_rmse": 0.0057606936044554986,
+      "Ahf_r2": 0.9108251654024982,
+      "Ahf_pearson_r": 0.9694043065428879,
+      "Ahf_bias_hat_minus_reference": -0.00043165284180986924
+    },
+    {
+      "sensor": 5,
+      "Alf_mae": 0.03288093488028532,
+      "Alf_rmse": 0.04619723158103616,
+      "Alf_r2": 0.9627822607126477,
+      "Alf_pearson_r": 0.9979603755738646,
+      "Alf_bias_hat_minus_reference": 0.03062786702283367,
+      "Ahf_mae": 0.0014050656337612091,
+      "Ahf_rmse": 0.001842434278325991,
+      "Ahf_r2": 0.911038246173876,
+      "Ahf_pearson_r": 0.9870280777644975,
+      "Ahf_bias_hat_minus_reference": -0.00011361835706245498
+    },
+    {
+      "sensor": 6,
+      "Alf_mae": 0.017163515116218428,
+      "Alf_rmse": 0.025111847511869057,
+      "Alf_r2": 0.9311615125100088,
+      "Alf_pearson_r": 0.996532847474657,
+      "Alf_bias_hat_minus_reference": 0.017091186129334954,
+      "Ahf_mae": 0.002537033013137672,
+      "Ahf_rmse": 0.0042838460386358385,
+      "Ahf_r2": 0.7938945766644306,
+      "Ahf_pearson_r": 0.9167871303207803,
+      "Ahf_bias_hat_minus_reference": -0.0010151421767861544
+    },
+    {
+      "sensor": 7,
+      "Alf_mae": 0.036193451601622725,
+      "Alf_rmse": 0.05853333079446818,
+      "Alf_r2": 0.8760134248756267,
+      "Alf_pearson_r": 0.9917064182476707,
+      "Alf_bias_hat_minus_reference": 0.03160704176041981,
+      "Ahf_mae": 0.004815434838852,
+      "Ahf_rmse": 0.00843813896953715,
+      "Ahf_r2": 0.8985431432321327,
+      "Ahf_pearson_r": 0.9757274888326904,
+      "Ahf_bias_hat_minus_reference": -0.0025083642517649413
+    },
+    {
+      "sensor": 8,
+      "Alf_mae": 0.09944146287376562,
+      "Alf_rmse": 0.16015708253572897,
+      "Alf_r2": 0.9184803907865627,
+      "Alf_pearson_r": 0.9952557256873755,
+      "Alf_bias_hat_minus_reference": 0.09622241476261761,
+      "Ahf_mae": 0.00755779240209318,
+      "Ahf_rmse": 0.011144812675317323,
+      "Ahf_r2": 0.8029569928922197,
+      "Ahf_pearson_r": 0.9669934932236534,
+      "Ahf_bias_hat_minus_reference": -0.0031981554705085785
+    },
+    {
+      "sensor": 9,
+      "Alf_mae": 0.07148722865241638,
+      "Alf_rmse": 0.09348781220316238,
+      "Alf_r2": 0.9646567450580043,
+      "Alf_pearson_r": 0.996314623224138,
+      "Alf_bias_hat_minus_reference": 0.07128351294295028,
+      "Ahf_mae": 0.0036032575655124176,
+      "Ahf_rmse": 0.0039032724070954235,
+      "Ahf_r2": -0.09113486462325793,
+      "Ahf_pearson_r": 0.5266017053679345,
+      "Ahf_bias_hat_minus_reference": 0.001723178993534929
+    },
+    {
+      "sensor": 10,
+      "Alf_mae": 0.14686248519989767,
+      "Alf_rmse": 0.19561959204440008,
+      "Alf_r2": 0.9396179034123933,
+      "Alf_pearson_r": 0.9932426788559996,
+      "Alf_bias_hat_minus_reference": 0.14686248519989767,
+      "Ahf_mae": 0.005447830728137911,
+      "Ahf_rmse": 0.0056864953570510465,
+      "Ahf_r2": 0.7657224908414901,
+      "Ahf_pearson_r": 0.9083516737494842,
+      "Ahf_bias_hat_minus_reference": 0.0020151832084912944
+    },
+    {
+      "sensor": 11,
+      "Alf_mae": 0.1100314918149772,
+      "Alf_rmse": 0.17426773915087174,
+      "Alf_r2": 0.9367031973582866,
+      "Alf_pearson_r": 0.994642411747747,
+      "Alf_bias_hat_minus_reference": 0.0912416682159691,
+      "Ahf_mae": 0.005066170679751066,
+      "Ahf_rmse": 0.005904459120511873,
+      "Ahf_r2": 0.7747595511490576,
+      "Ahf_pearson_r": 0.9662622274719651,
+      "Ahf_bias_hat_minus_reference": 0.004782821256130725
+    },
+    {
+      "sensor": 12,
+      "Alf_mae": 0.12797907914973797,
+      "Alf_rmse": 0.18374760116969954,
+      "Alf_r2": 0.9314545192501767,
+      "Alf_pearson_r": 0.9965721094863821,
+      "Alf_bias_hat_minus_reference": 0.12669608087403103,
+      "Ahf_mae": 0.010939360447572004,
+      "Ahf_rmse": 0.011991103975627044,
+      "Ahf_r2": 0.8073971102801645,
+      "Ahf_pearson_r": 0.9284772961293022,
+      "Ahf_bias_hat_minus_reference": 0.005775135190577376
+    },
+    {
+      "sensor": 13,
+      "Alf_mae": 0.07543759574039449,
+      "Alf_rmse": 0.10177078542226987,
+      "Alf_r2": 0.9593255716372235,
+      "Alf_pearson_r": 0.9958813332952511,
+      "Alf_bias_hat_minus_reference": 0.07493680662167308,
+      "Ahf_mae": 0.001286821234835812,
+      "Ahf_rmse": 0.0016098092048332188,
+      "Ahf_r2": 0.9126049962220824,
+      "Ahf_pearson_r": 0.9645065508709838,
+      "Ahf_bias_hat_minus_reference": 0.00031394309450931684
+    },
+    {
+      "sensor": 14,
+      "Alf_mae": 0.09526576399080028,
+      "Alf_rmse": 0.1664683409635731,
+      "Alf_r2": 0.9109765076940519,
+      "Alf_pearson_r": 0.9871905702073194,
+      "Alf_bias_hat_minus_reference": 0.09510766962124075,
+      "Ahf_mae": 0.006188471676986113,
+      "Ahf_rmse": 0.007413011118376343,
+      "Ahf_r2": 0.7953467824525814,
+      "Ahf_pearson_r": 0.9307011906014766,
+      "Ahf_bias_hat_minus_reference": 0.004300197706586475
+    },
+    {
+      "sensor": 15,
+      "Alf_mae": 0.10872460550990434,
+      "Alf_rmse": 0.19810545462998624,
+      "Alf_r2": 0.8857159218399213,
+      "Alf_pearson_r": 0.9835442695379283,
+      "Alf_bias_hat_minus_reference": 0.10646887113918743,
+      "Ahf_mae": 0.007682286977180245,
+      "Ahf_rmse": 0.009619110511367896,
+      "Ahf_r2": 0.7767336731097747,
+      "Ahf_pearson_r": 0.9611935850639547,
+      "Ahf_bias_hat_minus_reference": 0.007652486291127072
+    },
+    {
+      "sensor": 16,
+      "Alf_mae": 0.15099275640695137,
+      "Alf_rmse": 0.21421586382556365,
+      "Alf_r2": 0.9358076542154045,
+      "Alf_pearson_r": 0.9891402135801346,
+      "Alf_bias_hat_minus_reference": 0.14581807118364468,
+      "Ahf_mae": 0.00117109994212388,
+      "Ahf_rmse": 0.0013487830606725884,
+      "Ahf_r2": 0.9082858762054082,
+      "Ahf_pearson_r": 0.9652600875052416,
+      "Ahf_bias_hat_minus_reference": 0.0005202540019779615
+    }
+  ],
+  "implementation_validation_vs_scipy": {
+    "lowpass": {
+      "max_abs_error_vs_scipy": 1.165234575495333e-12,
+      "rmse_vs_scipy": 4.887723417416439e-13
+    },
+    "highpass": {
+      "max_abs_error_vs_scipy": 1.6757428777935957e-14,
+      "rmse_vs_scipy": 3.644743768615334e-15
+    }
+  },
+  "outputs": {
+    "metrics_json": "results\\part1\\part1_6_metrics.json",
+    "feature_comparison_csv": "results\\part1\\part1_6_feature_comparison.csv",
+    "figure": "figures\\part1\\part1_6_uci308_analysis.png"
+  }
+}

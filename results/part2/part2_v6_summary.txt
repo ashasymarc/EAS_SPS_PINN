@@ -1,0 +1,399 @@
+PART 2 V6: EVENT TIME TREND + PRE-EVENT GAS HISTORY
+All sensors use the same common post-dwell interval per event.
+Prior gas exposure windows end at event_start_s.
+Correlations are exploratory/descriptive, not causal evidence.
+
+COMMON EVENT COUNTS
+dataset           split     
+ethylene_CO       test          9
+                  train         8
+                  validation    2
+ethylene_methane  test          6
+                  train         2
+                  validation    1
+
+TEMPORAL TRENDS
+         dataset  sensor  n_all_common_events  n_train_events  n_test_events  train_median_lnG  test_median_lnG  test_minus_train_median_lnG  spearman_rho_vs_event_time  theil_sen_slope_lnG_per_1000s
+     ethylene_CO       9                   19               8              9          6.739372         6.860057                     0.120684                    0.847368                       0.009141
+     ethylene_CO      10                   19               8              9          6.698796         6.851080                     0.152284                    0.803509                       0.009985
+     ethylene_CO      13                   19               8              9          6.612892         6.512332                    -0.100560                   -0.963158                      -0.005902
+     ethylene_CO      14                   19               8              9          6.691956         6.601886                    -0.090069                   -0.963158                      -0.005058
+     ethylene_CO  S9-S10                   19               8              9          0.007408         0.008976                     0.001568                    0.101754                       0.000036
+     ethylene_CO  S9-S13                   19               8              9          0.160912         0.347725                     0.186813                    0.917544                       0.013751
+     ethylene_CO  S9-S14                   19               8              9          0.075645         0.258170                     0.182526                    0.922807                       0.012839
+     ethylene_CO S10-S13                   19               8              9          0.122833         0.338749                     0.215916                    0.885965                       0.014764
+     ethylene_CO S10-S14                   19               8              9          0.042987         0.249194                     0.206207                    0.880702                       0.014039
+     ethylene_CO S13-S14                   19               8              9         -0.074613        -0.098183                    -0.023570                   -0.708772                      -0.001066
+ethylene_methane       9                    9               2              6          8.096166         8.128139                     0.031973                    0.850000                       0.001663
+ethylene_methane      10                    9               2              6          7.877734         7.907694                     0.029960                    0.883333                       0.001597
+ethylene_methane      13                    9               2              6          6.219882         6.208245                    -0.011637                   -0.400000                      -0.003006
+ethylene_methane      14                    9               2              6          6.181450         6.168627                    -0.012823                   -0.300000                      -0.003373
+ethylene_methane  S9-S10                    9               2              6          0.218431         0.220213                     0.001782                    0.550000                       0.000088
+ethylene_methane  S9-S13                    9               2              6          1.876284         1.927872                     0.051588                    0.550000                       0.003649
+ethylene_methane  S9-S14                    9               2              6          1.914716         1.967490                     0.052774                    0.583333                       0.004187
+ethylene_methane S10-S13                    9               2              6          1.657852         1.707437                     0.049585                    0.583333                       0.003540
+ethylene_methane S10-S14                    9               2              6          1.696284         1.747056                     0.050771                    0.583333                       0.004312
+ethylene_methane S13-S14                    9               2              6          0.038432         0.039609                     0.001177                    0.250000                       0.000223
+
+PRIOR EXPOSURE ASSOCIATIONS
+         dataset  target            prior_exposure  n_events  spearman_rho
+     ethylene_CO      S9    gas_x_pre_mean_60s_ppm        19      0.393674
+     ethylene_CO      S9     gas_x_pre_max_60s_ppm        19      0.368307
+     ethylene_CO      S9   gas_x_pre_auc_60s_ppm_s        19      0.393674
+     ethylene_CO      S9   gas_x_pre_mean_300s_ppm        19      0.265497
+     ethylene_CO      S9    gas_x_pre_max_300s_ppm        19      0.338571
+     ethylene_CO      S9  gas_x_pre_auc_300s_ppm_s        19      0.265497
+     ethylene_CO      S9   gas_x_pre_mean_600s_ppm        19      0.069029
+     ethylene_CO      S9    gas_x_pre_max_600s_ppm        19      0.317908
+     ethylene_CO      S9  gas_x_pre_auc_600s_ppm_s        19      0.069029
+     ethylene_CO      S9  gas_x_pre_mean_1000s_ppm        19      0.174451
+     ethylene_CO      S9   gas_x_pre_max_1000s_ppm        19      0.338324
+     ethylene_CO      S9 gas_x_pre_auc_1000s_ppm_s        19      0.174451
+     ethylene_CO      S9  gas_x_pre_mean_1800s_ppm        19      0.021939
+     ethylene_CO      S9   gas_x_pre_max_1800s_ppm        19      0.347225
+     ethylene_CO      S9 gas_x_pre_auc_1800s_ppm_s        19      0.057043
+     ethylene_CO      S9    gas_e_pre_mean_60s_ppm        19     -0.447565
+     ethylene_CO      S9     gas_e_pre_max_60s_ppm        19     -0.471418
+     ethylene_CO      S9   gas_e_pre_auc_60s_ppm_s        19     -0.447565
+     ethylene_CO      S9   gas_e_pre_mean_300s_ppm        19     -0.400000
+     ethylene_CO      S9    gas_e_pre_max_300s_ppm        19     -0.361880
+     ethylene_CO      S9  gas_e_pre_auc_300s_ppm_s        19     -0.400000
+     ethylene_CO      S9   gas_e_pre_mean_600s_ppm        19     -0.494737
+     ethylene_CO      S9    gas_e_pre_max_600s_ppm        19     -0.521510
+     ethylene_CO      S9  gas_e_pre_auc_600s_ppm_s        19     -0.494737
+     ethylene_CO      S9  gas_e_pre_mean_1000s_ppm        19     -0.408253
+     ethylene_CO      S9   gas_e_pre_max_1000s_ppm        19     -0.545127
+     ethylene_CO      S9 gas_e_pre_auc_1000s_ppm_s        19     -0.408253
+     ethylene_CO      S9  gas_e_pre_mean_1800s_ppm        19     -0.410526
+     ethylene_CO      S9   gas_e_pre_max_1800s_ppm        19     -0.242163
+     ethylene_CO      S9 gas_e_pre_auc_1800s_ppm_s        19     -0.410526
+     ethylene_CO     S10    gas_x_pre_mean_60s_ppm        19      0.435853
+     ethylene_CO     S10     gas_x_pre_max_60s_ppm        19      0.458377
+     ethylene_CO     S10   gas_x_pre_auc_60s_ppm_s        19      0.435853
+     ethylene_CO     S10   gas_x_pre_mean_300s_ppm        19      0.306207
+     ethylene_CO     S10    gas_x_pre_max_300s_ppm        19      0.395594
+     ethylene_CO     S10  gas_x_pre_auc_300s_ppm_s        19      0.306207
+     ethylene_CO     S10   gas_x_pre_mean_600s_ppm        19      0.093809
+     ethylene_CO     S10    gas_x_pre_max_600s_ppm        19      0.343805
+     ethylene_CO     S10  gas_x_pre_auc_600s_ppm_s        19      0.093809
+     ethylene_CO     S10  gas_x_pre_mean_1000s_ppm        19      0.125111
+     ethylene_CO     S10   gas_x_pre_max_1000s_ppm        19      0.382180
+     ethylene_CO     S10 gas_x_pre_auc_1000s_ppm_s        19      0.125111
+     ethylene_CO     S10  gas_x_pre_mean_1800s_ppm        19      0.000000
+     ethylene_CO     S10   gas_x_pre_max_1800s_ppm        19      0.375842
+     ethylene_CO     S10 gas_x_pre_auc_1800s_ppm_s        19      0.036858
+     ethylene_CO     S10    gas_e_pre_mean_60s_ppm        19     -0.487056
+     ethylene_CO     S10     gas_e_pre_max_60s_ppm        19     -0.497803
+     ethylene_CO     S10   gas_e_pre_auc_60s_ppm_s        19     -0.487056
+     ethylene_CO     S10   gas_e_pre_mean_300s_ppm        19     -0.442105
+     ethylene_CO     S10    gas_e_pre_max_300s_ppm        19     -0.393501
+     ethylene_CO     S10  gas_e_pre_auc_300s_ppm_s        19     -0.442105
+     ethylene_CO     S10   gas_e_pre_mean_600s_ppm        19     -0.550877
+     ethylene_CO     S10    gas_e_pre_max_600s_ppm        19     -0.562775
+     ethylene_CO     S10  gas_e_pre_auc_600s_ppm_s        19     -0.550877
+     ethylene_CO     S10  gas_e_pre_mean_1000s_ppm        19     -0.464443
+     ethylene_CO     S10   gas_e_pre_max_1000s_ppm        19     -0.588845
+     ethylene_CO     S10 gas_e_pre_auc_1000s_ppm_s        19     -0.464443
+     ethylene_CO     S10  gas_e_pre_mean_1800s_ppm        19     -0.445614
+     ethylene_CO     S10   gas_e_pre_max_1800s_ppm        19     -0.244815
+     ethylene_CO     S10 gas_e_pre_auc_1800s_ppm_s        19     -0.445614
+     ethylene_CO     S13    gas_x_pre_mean_60s_ppm        19     -0.594904
+     ethylene_CO     S13     gas_x_pre_max_60s_ppm        19     -0.334419
+     ethylene_CO     S13   gas_x_pre_auc_60s_ppm_s        19     -0.594904
+     ethylene_CO     S13   gas_x_pre_mean_300s_ppm        19     -0.364616
+     ethylene_CO     S13    gas_x_pre_max_300s_ppm        19     -0.142556
+     ethylene_CO     S13  gas_x_pre_auc_300s_ppm_s        19     -0.364616
+     ethylene_CO     S13   gas_x_pre_mean_600s_ppm        19     -0.060179
+     ethylene_CO     S13    gas_x_pre_max_600s_ppm        19     -0.094658
+     ethylene_CO     S13  gas_x_pre_auc_600s_ppm_s        19     -0.060179
+     ethylene_CO     S13  gas_x_pre_mean_1000s_ppm        19     -0.149781
+     ethylene_CO     S13   gas_x_pre_max_1000s_ppm        19     -0.118145
+     ethylene_CO     S13 gas_x_pre_auc_1000s_ppm_s        19     -0.149781
+     ethylene_CO     S13  gas_x_pre_mean_1800s_ppm        19      0.158842
+     ethylene_CO     S13   gas_x_pre_max_1800s_ppm        19     -0.175520
+     ethylene_CO     S13 gas_x_pre_auc_1800s_ppm_s        19      0.114963
+     ethylene_CO     S13    gas_e_pre_mean_60s_ppm        19      0.412462
+     ethylene_CO     S13     gas_e_pre_max_60s_ppm        19      0.521550
+     ethylene_CO     S13   gas_e_pre_auc_60s_ppm_s        19      0.412462
+     ethylene_CO     S13   gas_e_pre_mean_300s_ppm        19      0.550877
+     ethylene_CO     S13    gas_e_pre_max_300s_ppm        19      0.492754
+     ethylene_CO     S13  gas_e_pre_auc_300s_ppm_s        19      0.550877
+     ethylene_CO     S13   gas_e_pre_mean_600s_ppm        19      0.512281
+     ethylene_CO     S13    gas_e_pre_max_600s_ppm        19      0.352063
+     ethylene_CO     S13  gas_e_pre_auc_600s_ppm_s        19      0.512281
+     ethylene_CO     S13  gas_e_pre_mean_1000s_ppm        19      0.519754
+     ethylene_CO     S13   gas_e_pre_max_1000s_ppm        19      0.444310
+     ethylene_CO     S13 gas_e_pre_auc_1000s_ppm_s        19      0.519754
+     ethylene_CO     S13  gas_e_pre_mean_1800s_ppm        19      0.468421
+     ethylene_CO     S13   gas_e_pre_max_1800s_ppm        19      0.228906
+     ethylene_CO     S13 gas_e_pre_auc_1800s_ppm_s        19      0.468421
+     ethylene_CO     S14    gas_x_pre_mean_60s_ppm        19     -0.612479
+     ethylene_CO     S14     gas_x_pre_max_60s_ppm        19     -0.342445
+     ethylene_CO     S14   gas_x_pre_auc_60s_ppm_s        19     -0.612479
+     ethylene_CO     S14   gas_x_pre_mean_300s_ppm        19     -0.345146
+     ethylene_CO     S14    gas_x_pre_max_300s_ppm        19     -0.131865
+     ethylene_CO     S14  gas_x_pre_auc_300s_ppm_s        19     -0.345146
+     ethylene_CO     S14   gas_x_pre_mean_600s_ppm        19     -0.012390
+     ethylene_CO     S14    gas_x_pre_max_600s_ppm        19     -0.108053
+     ethylene_CO     S14  gas_x_pre_auc_600s_ppm_s        19     -0.012390
+     ethylene_CO     S14  gas_x_pre_mean_1000s_ppm        19     -0.085463
+     ethylene_CO     S14   gas_x_pre_max_1000s_ppm        19     -0.131570
+     ethylene_CO     S14 gas_x_pre_auc_1000s_ppm_s        19     -0.085463
+     ethylene_CO     S14  gas_x_pre_mean_1800s_ppm        19      0.196577
+     ethylene_CO     S14   gas_x_pre_max_1800s_ppm        19     -0.232755
+     ethylene_CO     S14 gas_x_pre_auc_1800s_ppm_s        19      0.154454
+     ethylene_CO     S14    gas_e_pre_mean_60s_ppm        19      0.461606
+     ethylene_CO     S14     gas_e_pre_max_60s_ppm        19      0.513634
+     ethylene_CO     S14   gas_e_pre_auc_60s_ppm_s        19      0.461606
+     ethylene_CO     S14   gas_e_pre_mean_300s_ppm        19      0.554386
+     ethylene_CO     S14    gas_e_pre_max_300s_ppm        19      0.470795
+     ethylene_CO     S14  gas_e_pre_auc_300s_ppm_s        19      0.554386
+     ethylene_CO     S14   gas_e_pre_mean_600s_ppm        19      0.533333
+     ethylene_CO     S14    gas_e_pre_max_600s_ppm        19      0.349429
+     ethylene_CO     S14  gas_e_pre_auc_600s_ppm_s        19      0.533333
+     ethylene_CO     S14  gas_e_pre_mean_1000s_ppm        19      0.557507
+     ethylene_CO     S14   gas_e_pre_max_1000s_ppm        19      0.426466
+     ethylene_CO     S14 gas_e_pre_auc_1000s_ppm_s        19      0.557507
+     ethylene_CO     S14  gas_e_pre_mean_1800s_ppm        19      0.505263
+     ethylene_CO     S14   gas_e_pre_max_1800s_ppm        19      0.208579
+     ethylene_CO     S14 gas_e_pre_auc_1800s_ppm_s        19      0.505263
+     ethylene_CO  S9-S10    gas_x_pre_mean_60s_ppm        19     -0.139719
+     ethylene_CO  S9-S10   gas_x_pre_mean_300s_ppm        19     -0.389396
+     ethylene_CO  S9-S10   gas_x_pre_mean_600s_ppm        19     -0.394706
+     ethylene_CO  S9-S10  gas_x_pre_mean_1000s_ppm        19     -0.144495
+     ethylene_CO  S9-S10  gas_x_pre_mean_1800s_ppm        19     -0.176393
+     ethylene_CO  S9-S10    gas_e_pre_mean_60s_ppm        19      0.193067
+     ethylene_CO  S9-S10   gas_e_pre_mean_300s_ppm        19      0.042105
+     ethylene_CO  S9-S10   gas_e_pre_mean_600s_ppm        19      0.210526
+     ethylene_CO  S9-S10  gas_e_pre_mean_1000s_ppm        19      0.076383
+     ethylene_CO  S9-S10  gas_e_pre_mean_1800s_ppm        19      0.152632
+     ethylene_CO  S9-S13    gas_x_pre_mean_60s_ppm        19      0.420915
+     ethylene_CO  S9-S13   gas_x_pre_mean_300s_ppm        19      0.258417
+     ethylene_CO  S9-S13   gas_x_pre_mean_600s_ppm        19     -0.008850
+     ethylene_CO  S9-S13  gas_x_pre_mean_1000s_ppm        19      0.091631
+     ethylene_CO  S9-S13  gas_x_pre_mean_1800s_ppm        19     -0.093901
+     ethylene_CO  S9-S13    gas_e_pre_mean_60s_ppm        19     -0.422115
+     ethylene_CO  S9-S13   gas_e_pre_mean_300s_ppm        19     -0.424561
+     ethylene_CO  S9-S13   gas_e_pre_mean_600s_ppm        19     -0.545614
+     ethylene_CO  S9-S13  gas_e_pre_mean_1000s_ppm        19     -0.499561
+     ethylene_CO  S9-S13  gas_e_pre_mean_1800s_ppm        19     -0.449123
+     ethylene_CO  S9-S14    gas_x_pre_mean_60s_ppm        19      0.467488
+     ethylene_CO  S9-S14   gas_x_pre_mean_300s_ppm        19      0.309747
+     ethylene_CO  S9-S14   gas_x_pre_mean_600s_ppm        19      0.024780
+     ethylene_CO  S9-S14  gas_x_pre_mean_1000s_ppm        19      0.103085
+     ethylene_CO  S9-S14  gas_x_pre_mean_1800s_ppm        19     -0.115840
+     ethylene_CO  S9-S14    gas_e_pre_mean_60s_ppm        19     -0.506362
+     ethylene_CO  S9-S14   gas_e_pre_mean_300s_ppm        19     -0.480702
+     ethylene_CO  S9-S14   gas_e_pre_mean_600s_ppm        19     -0.561404
+     ethylene_CO  S9-S14  gas_e_pre_mean_1000s_ppm        19     -0.509219
+     ethylene_CO  S9-S14  gas_e_pre_mean_1800s_ppm        19     -0.473684
+     ethylene_CO S10-S13    gas_x_pre_mean_60s_ppm        19      0.456064
+     ethylene_CO S10-S13   gas_x_pre_mean_300s_ppm        19      0.311517
+     ethylene_CO S10-S13   gas_x_pre_mean_600s_ppm        19      0.069029
+     ethylene_CO S10-S13  gas_x_pre_mean_1000s_ppm        19      0.142733
+     ethylene_CO S10-S13  gas_x_pre_mean_1800s_ppm        19     -0.031593
+     ethylene_CO S10-S13    gas_e_pre_mean_60s_ppm        19     -0.430891
+     ethylene_CO S10-S13   gas_e_pre_mean_300s_ppm        19     -0.445614
+     ethylene_CO S10-S13   gas_e_pre_mean_600s_ppm        19     -0.538596
+     ethylene_CO S10-S13  gas_e_pre_mean_1000s_ppm        19     -0.466199
+     ethylene_CO S10-S13  gas_e_pre_mean_1800s_ppm        19     -0.417544
+     ethylene_CO S10-S14    gas_x_pre_mean_60s_ppm        19      0.449034
+     ethylene_CO S10-S14   gas_x_pre_mean_300s_ppm        19      0.307977
+     ethylene_CO S10-S14   gas_x_pre_mean_600s_ppm        19      0.072569
+     ethylene_CO S10-S14  gas_x_pre_mean_1000s_ppm        19      0.149781
+     ethylene_CO S10-S14  gas_x_pre_mean_1800s_ppm        19     -0.014919
+     ethylene_CO S10-S14    gas_e_pre_mean_60s_ppm        19     -0.434401
+     ethylene_CO S10-S14   gas_e_pre_mean_300s_ppm        19     -0.440351
+     ethylene_CO S10-S14   gas_e_pre_mean_600s_ppm        19     -0.526316
+     ethylene_CO S10-S14  gas_e_pre_mean_1000s_ppm        19     -0.446883
+     ethylene_CO S10-S14  gas_e_pre_mean_1800s_ppm        19     -0.407018
+     ethylene_CO S13-S14    gas_x_pre_mean_60s_ppm        19     -0.181020
+     ethylene_CO S13-S14   gas_x_pre_mean_300s_ppm        19     -0.074339
+     ethylene_CO S13-S14   gas_x_pre_mean_600s_ppm        19      0.046020
+     ethylene_CO S13-S14  gas_x_pre_mean_1000s_ppm        19      0.006167
+     ethylene_CO S13-S14  gas_x_pre_mean_1800s_ppm        19      0.071961
+     ethylene_CO S13-S14    gas_e_pre_mean_60s_ppm        19      0.180781
+     ethylene_CO S13-S14   gas_e_pre_mean_300s_ppm        19      0.243860
+     ethylene_CO S13-S14   gas_e_pre_mean_600s_ppm        19      0.298246
+     ethylene_CO S13-S14  gas_e_pre_mean_1000s_ppm        19      0.214223
+     ethylene_CO S13-S14  gas_e_pre_mean_1800s_ppm        19      0.078947
+ethylene_methane      S9    gas_x_pre_mean_60s_ppm         9     -0.666667
+ethylene_methane      S9     gas_x_pre_max_60s_ppm         9     -0.719672
+ethylene_methane      S9   gas_x_pre_auc_60s_ppm_s         9     -0.666667
+ethylene_methane      S9   gas_x_pre_mean_300s_ppm         9     -0.233333
+ethylene_methane      S9    gas_x_pre_max_300s_ppm         9     -0.669462
+ethylene_methane      S9  gas_x_pre_auc_300s_ppm_s         9     -0.233333
+ethylene_methane      S9   gas_x_pre_mean_600s_ppm         9     -0.183333
+ethylene_methane      S9    gas_x_pre_max_600s_ppm         9     -0.416667
+ethylene_methane      S9  gas_x_pre_auc_600s_ppm_s         9     -0.183333
+ethylene_methane      S9  gas_x_pre_mean_1000s_ppm         9     -0.200000
+ethylene_methane      S9   gas_x_pre_max_1000s_ppm         9     -0.333333
+ethylene_methane      S9 gas_x_pre_auc_1000s_ppm_s         9     -0.200000
+ethylene_methane      S9  gas_x_pre_mean_1800s_ppm         9     -0.600000
+ethylene_methane      S9   gas_x_pre_max_1800s_ppm         9     -0.369761
+ethylene_methane      S9 gas_x_pre_auc_1800s_ppm_s         9     -0.600000
+ethylene_methane      S9    gas_e_pre_mean_60s_ppm         9      0.610884
+ethylene_methane      S9     gas_e_pre_max_60s_ppm         9      0.276153
+ethylene_methane      S9   gas_e_pre_auc_60s_ppm_s         9      0.610884
+ethylene_methane      S9   gas_e_pre_mean_300s_ppm         9      0.516667
+ethylene_methane      S9    gas_e_pre_max_300s_ppm         9      0.000000
+ethylene_methane      S9  gas_e_pre_auc_300s_ppm_s         9      0.516667
+ethylene_methane      S9   gas_e_pre_mean_600s_ppm         9      0.566667
+ethylene_methane      S9    gas_e_pre_max_600s_ppm         9     -0.016737
+ethylene_methane      S9  gas_e_pre_auc_600s_ppm_s         9      0.566667
+ethylene_methane      S9  gas_e_pre_mean_1000s_ppm         9      0.616667
+ethylene_methane      S9   gas_e_pre_max_1000s_ppm         9     -0.016737
+ethylene_methane      S9 gas_e_pre_auc_1000s_ppm_s         9      0.616667
+ethylene_methane      S9  gas_e_pre_mean_1800s_ppm         9      0.550000
+ethylene_methane      S9   gas_e_pre_max_1800s_ppm         9     -0.213745
+ethylene_methane      S9 gas_e_pre_auc_1800s_ppm_s         9      0.550000
+ethylene_methane     S10    gas_x_pre_mean_60s_ppm         9     -0.616667
+ethylene_methane     S10     gas_x_pre_max_60s_ppm         9     -0.702935
+ethylene_methane     S10   gas_x_pre_auc_60s_ppm_s         9     -0.616667
+ethylene_methane     S10   gas_x_pre_mean_300s_ppm         9     -0.216667
+ethylene_methane     S10    gas_x_pre_max_300s_ppm         9     -0.652725
+ethylene_methane     S10  gas_x_pre_auc_300s_ppm_s         9     -0.216667
+ethylene_methane     S10   gas_x_pre_mean_600s_ppm         9     -0.233333
+ethylene_methane     S10    gas_x_pre_max_600s_ppm         9     -0.450000
+ethylene_methane     S10  gas_x_pre_auc_600s_ppm_s         9     -0.233333
+ethylene_methane     S10  gas_x_pre_mean_1000s_ppm         9     -0.216667
+ethylene_methane     S10   gas_x_pre_max_1000s_ppm         9     -0.400000
+ethylene_methane     S10 gas_x_pre_auc_1000s_ppm_s         9     -0.216667
+ethylene_methane     S10  gas_x_pre_mean_1800s_ppm         9     -0.583333
+ethylene_methane     S10   gas_x_pre_max_1800s_ppm         9     -0.411779
+ethylene_methane     S10 gas_x_pre_auc_1800s_ppm_s         9     -0.583333
+ethylene_methane     S10    gas_e_pre_mean_60s_ppm         9      0.635989
+ethylene_methane     S10     gas_e_pre_max_60s_ppm         9      0.301258
+ethylene_methane     S10   gas_e_pre_auc_60s_ppm_s         9      0.635989
+ethylene_methane     S10   gas_e_pre_mean_300s_ppm         9      0.566667
+ethylene_methane     S10    gas_e_pre_max_300s_ppm         9      0.050422
+ethylene_methane     S10  gas_e_pre_auc_300s_ppm_s         9      0.566667
+ethylene_methane     S10   gas_e_pre_mean_600s_ppm         9      0.550000
+ethylene_methane     S10    gas_e_pre_max_600s_ppm         9      0.033473
+ethylene_methane     S10  gas_e_pre_auc_600s_ppm_s         9      0.550000
+ethylene_methane     S10  gas_e_pre_mean_1000s_ppm         9      0.583333
+ethylene_methane     S10   gas_e_pre_max_1000s_ppm         9      0.033473
+ethylene_methane     S10 gas_e_pre_auc_1000s_ppm_s         9      0.583333
+ethylene_methane     S10  gas_e_pre_mean_1800s_ppm         9      0.516667
+ethylene_methane     S10   gas_e_pre_max_1800s_ppm         9     -0.273594
+ethylene_methane     S10 gas_e_pre_auc_1800s_ppm_s         9      0.516667
+ethylene_methane     S13    gas_x_pre_mean_60s_ppm         9      0.683333
+ethylene_methane     S13     gas_x_pre_max_60s_ppm         9      0.711303
+ethylene_methane     S13   gas_x_pre_auc_60s_ppm_s         9      0.683333
+ethylene_methane     S13   gas_x_pre_mean_300s_ppm         9      0.900000
+ethylene_methane     S13    gas_x_pre_max_300s_ppm         9      0.610884
+ethylene_methane     S13  gas_x_pre_auc_300s_ppm_s         9      0.900000
+ethylene_methane     S13   gas_x_pre_mean_600s_ppm         9      0.816667
+ethylene_methane     S13    gas_x_pre_max_600s_ppm         9      0.833333
+ethylene_methane     S13  gas_x_pre_auc_600s_ppm_s         9      0.816667
+ethylene_methane     S13  gas_x_pre_mean_1000s_ppm         9      0.566667
+ethylene_methane     S13   gas_x_pre_max_1000s_ppm         9      0.700000
+ethylene_methane     S13 gas_x_pre_auc_1000s_ppm_s         9      0.566667
+ethylene_methane     S13  gas_x_pre_mean_1800s_ppm         9      0.683333
+ethylene_methane     S13   gas_x_pre_max_1800s_ppm         9      0.210091
+ethylene_methane     S13 gas_x_pre_auc_1800s_ppm_s         9      0.683333
+ethylene_methane     S13    gas_e_pre_mean_60s_ppm         9     -0.728040
+ethylene_methane     S13     gas_e_pre_max_60s_ppm         9     -0.895405
+ethylene_methane     S13   gas_e_pre_auc_60s_ppm_s         9     -0.728040
+ethylene_methane     S13   gas_e_pre_mean_300s_ppm         9     -0.583333
+ethylene_methane     S13    gas_e_pre_max_300s_ppm         9     -0.546238
+ethylene_methane     S13  gas_e_pre_auc_300s_ppm_s         9     -0.583333
+ethylene_methane     S13   gas_e_pre_mean_600s_ppm         9     -0.466667
+ethylene_methane     S13    gas_e_pre_max_600s_ppm         9     -0.527201
+ethylene_methane     S13  gas_e_pre_auc_600s_ppm_s         9     -0.466667
+ethylene_methane     S13  gas_e_pre_mean_1000s_ppm         9     -0.566667
+ethylene_methane     S13   gas_e_pre_max_1000s_ppm         9     -0.527201
+ethylene_methane     S13 gas_e_pre_auc_1000s_ppm_s         9     -0.566667
+ethylene_methane     S13  gas_e_pre_mean_1800s_ppm         9     -0.583333
+ethylene_methane     S13   gas_e_pre_max_1800s_ppm         9     -0.436041
+ethylene_methane     S13 gas_e_pre_auc_1800s_ppm_s         9     -0.583333
+ethylene_methane     S14    gas_x_pre_mean_60s_ppm         9      0.733333
+ethylene_methane     S14     gas_x_pre_max_60s_ppm         9      0.686198
+ethylene_methane     S14   gas_x_pre_auc_60s_ppm_s         9      0.733333
+ethylene_methane     S14   gas_x_pre_mean_300s_ppm         9      0.916667
+ethylene_methane     S14    gas_x_pre_max_300s_ppm         9      0.585779
+ethylene_methane     S14  gas_x_pre_auc_300s_ppm_s         9      0.916667
+ethylene_methane     S14   gas_x_pre_mean_600s_ppm         9      0.750000
+ethylene_methane     S14    gas_x_pre_max_600s_ppm         9      0.783333
+ethylene_methane     S14  gas_x_pre_auc_600s_ppm_s         9      0.750000
+ethylene_methane     S14  gas_x_pre_mean_1000s_ppm         9      0.516667
+ethylene_methane     S14   gas_x_pre_max_1000s_ppm         9      0.716667
+ethylene_methane     S14 gas_x_pre_auc_1000s_ppm_s         9      0.516667
+ethylene_methane     S14  gas_x_pre_mean_1800s_ppm         9      0.600000
+ethylene_methane     S14   gas_x_pre_max_1800s_ppm         9      0.134459
+ethylene_methane     S14 gas_x_pre_auc_1800s_ppm_s         9      0.600000
+ethylene_methane     S14    gas_e_pre_mean_60s_ppm         9     -0.711303
+ethylene_methane     S14     gas_e_pre_max_60s_ppm         9     -0.912142
+ethylene_methane     S14   gas_e_pre_auc_60s_ppm_s         9     -0.711303
+ethylene_methane     S14   gas_e_pre_mean_300s_ppm         9     -0.633333
+ethylene_methane     S14    gas_e_pre_max_300s_ppm         9     -0.605063
+ethylene_methane     S14  gas_e_pre_auc_300s_ppm_s         9     -0.633333
+ethylene_methane     S14   gas_e_pre_mean_600s_ppm         9     -0.516667
+ethylene_methane     S14    gas_e_pre_max_600s_ppm         9     -0.585779
+ethylene_methane     S14  gas_e_pre_auc_600s_ppm_s         9     -0.516667
+ethylene_methane     S14  gas_e_pre_mean_1000s_ppm         9     -0.500000
+ethylene_methane     S14   gas_e_pre_max_1000s_ppm         9     -0.585779
+ethylene_methane     S14 gas_e_pre_auc_1000s_ppm_s         9     -0.500000
+ethylene_methane     S14  gas_e_pre_mean_1800s_ppm         9     -0.516667
+ethylene_methane     S14   gas_e_pre_max_1800s_ppm         9     -0.478790
+ethylene_methane     S14 gas_e_pre_auc_1800s_ppm_s         9     -0.516667
+ethylene_methane  S9-S10    gas_x_pre_mean_60s_ppm         9     -0.666667
+ethylene_methane  S9-S10   gas_x_pre_mean_300s_ppm         9     -0.300000
+ethylene_methane  S9-S10   gas_x_pre_mean_600s_ppm         9     -0.116667
+ethylene_methane  S9-S10  gas_x_pre_mean_1000s_ppm         9     -0.150000
+ethylene_methane  S9-S10  gas_x_pre_mean_1800s_ppm         9     -0.466667
+ethylene_methane  S9-S10    gas_e_pre_mean_60s_ppm         9      0.401677
+ethylene_methane  S9-S10   gas_e_pre_mean_300s_ppm         9      0.350000
+ethylene_methane  S9-S10   gas_e_pre_mean_600s_ppm         9      0.483333
+ethylene_methane  S9-S10  gas_e_pre_mean_1000s_ppm         9      0.566667
+ethylene_methane  S9-S10  gas_e_pre_mean_1800s_ppm         9      0.500000
+ethylene_methane  S9-S13    gas_x_pre_mean_60s_ppm         9     -0.666667
+ethylene_methane  S9-S13   gas_x_pre_mean_300s_ppm         9     -0.733333
+ethylene_methane  S9-S13   gas_x_pre_mean_600s_ppm         9     -0.883333
+ethylene_methane  S9-S13  gas_x_pre_mean_1000s_ppm         9     -0.716667
+ethylene_methane  S9-S13  gas_x_pre_mean_1800s_ppm         9     -0.850000
+ethylene_methane  S9-S13    gas_e_pre_mean_60s_ppm         9      0.887037
+ethylene_methane  S9-S13   gas_e_pre_mean_300s_ppm         9      0.700000
+ethylene_methane  S9-S13   gas_e_pre_mean_600s_ppm         9      0.500000
+ethylene_methane  S9-S13  gas_e_pre_mean_1000s_ppm         9      0.616667
+ethylene_methane  S9-S13  gas_e_pre_mean_1800s_ppm         9      0.633333
+ethylene_methane  S9-S14    gas_x_pre_mean_60s_ppm         9     -0.633333
+ethylene_methane  S9-S14   gas_x_pre_mean_300s_ppm         9     -0.783333
+ethylene_methane  S9-S14   gas_x_pre_mean_600s_ppm         9     -0.900000
+ethylene_methane  S9-S14  gas_x_pre_mean_1000s_ppm         9     -0.683333
+ethylene_methane  S9-S14  gas_x_pre_mean_1800s_ppm         9     -0.833333
+ethylene_methane  S9-S14    gas_e_pre_mean_60s_ppm         9      0.845196
+ethylene_methane  S9-S14   gas_e_pre_mean_300s_ppm         9      0.633333
+ethylene_methane  S9-S14   gas_e_pre_mean_600s_ppm         9      0.466667
+ethylene_methane  S9-S14  gas_e_pre_mean_1000s_ppm         9      0.650000
+ethylene_methane  S9-S14  gas_e_pre_mean_1800s_ppm         9      0.666667
+ethylene_methane S10-S13    gas_x_pre_mean_60s_ppm         9     -0.633333
+ethylene_methane S10-S13   gas_x_pre_mean_300s_ppm         9     -0.783333
+ethylene_methane S10-S13   gas_x_pre_mean_600s_ppm         9     -0.900000
+ethylene_methane S10-S13  gas_x_pre_mean_1000s_ppm         9     -0.683333
+ethylene_methane S10-S13  gas_x_pre_mean_1800s_ppm         9     -0.833333
+ethylene_methane S10-S13    gas_e_pre_mean_60s_ppm         9      0.845196
+ethylene_methane S10-S13   gas_e_pre_mean_300s_ppm         9      0.633333
+ethylene_methane S10-S13   gas_e_pre_mean_600s_ppm         9      0.466667
+ethylene_methane S10-S13  gas_e_pre_mean_1000s_ppm         9      0.650000
+ethylene_methane S10-S13  gas_e_pre_mean_1800s_ppm         9      0.666667
+ethylene_methane S10-S14    gas_x_pre_mean_60s_ppm         9     -0.633333
+ethylene_methane S10-S14   gas_x_pre_mean_300s_ppm         9     -0.783333
+ethylene_methane S10-S14   gas_x_pre_mean_600s_ppm         9     -0.900000
+ethylene_methane S10-S14  gas_x_pre_mean_1000s_ppm         9     -0.683333
+ethylene_methane S10-S14  gas_x_pre_mean_1800s_ppm         9     -0.833333
+ethylene_methane S10-S14    gas_e_pre_mean_60s_ppm         9      0.845196
+ethylene_methane S10-S14   gas_e_pre_mean_300s_ppm         9      0.633333
+ethylene_methane S10-S14   gas_e_pre_mean_600s_ppm         9      0.466667
+ethylene_methane S10-S14  gas_e_pre_mean_1000s_ppm         9      0.650000
+ethylene_methane S10-S14  gas_e_pre_mean_1800s_ppm         9      0.666667
+ethylene_methane S13-S14    gas_x_pre_mean_60s_ppm         9     -0.450000
+ethylene_methane S13-S14   gas_x_pre_mean_300s_ppm         9     -0.550000
+ethylene_methane S13-S14   gas_x_pre_mean_600s_ppm         9     -0.316667
+ethylene_methane S13-S14  gas_x_pre_mean_1000s_ppm         9      0.033333
+ethylene_methane S13-S14  gas_x_pre_mean_1800s_ppm         9     -0.183333
+ethylene_methane S13-S14    gas_e_pre_mean_60s_ppm         9      0.376572
+ethylene_methane S13-S14   gas_e_pre_mean_300s_ppm         9      0.350000
+ethylene_methane S13-S14   gas_e_pre_mean_600s_ppm         9      0.150000
+ethylene_methane S13-S14  gas_e_pre_mean_1000s_ppm         9     -0.033333
+ethylene_methane S13-S14  gas_e_pre_mean_1800s_ppm         9      0.000000

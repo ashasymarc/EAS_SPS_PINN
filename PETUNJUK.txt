@@ -1,0 +1,13 @@
+PATCH VALIDATOR WINDOWS
+
+1. Extract ZIP ini.
+2. Salin folder 'tools' dan file 'requirements.txt' ke folder repository EAS_SPS_PINN_GITHUB. Pilih Replace/Overwrite jika diminta.
+3. Buka PowerShell di root repository.
+4. Jalankan:
+.\\.venv\\Scripts\\python.exe -m pip install pypdf
+5. Jalankan:
+.\\.venv\\Scripts\\python.exe tools/validate_submission.py
+6. Jika PASS, jalankan lagi:
+.\\.venv\\Scripts\\python.exe tools/update_manifest.py
+7. Jalankan unit test sekali lagi:
+.\\.venv\\Scripts\\python.exe -m unittest discover -s tests -v

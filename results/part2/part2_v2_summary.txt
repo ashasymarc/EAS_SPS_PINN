@@ -1,0 +1,26 @@
+PART 2 V2 DIAGNOSTICS SUMMARY
+No training, fine-tuning, or checkpoint modification was performed.
+Free-run reset interval: 1000 s
+Low-gas proxy threshold: both normalized chamber inputs <= 0.01
+Calibration offsets estimated on validation [19440,24000) s and evaluated on held-out test [24000,end) s.
+
+MACRO TEST METRICS (unweighted mean across sensors):
+ethylene_CO | raw_no_correction | R2=0.58869 | RMSE=0.165429 | MAE=0.142058 | mean_abs_bias=0.106651
+ethylene_CO | validation_mean_offset | R2=0.84208 | RMSE=0.129629 | MAE=0.105774 | mean_abs_bias=0.061431
+ethylene_CO | validation_median_offset | R2=0.84413 | RMSE=0.128863 | MAE=0.105123 | mean_abs_bias=0.059424
+ethylene_CO | validation_lowgas_mean_offset | R2=0.65922 | RMSE=0.201863 | MAE=0.177872 | mean_abs_bias=0.156487
+ethylene_CO | validation_lowgas_median_offset | R2=0.61824 | RMSE=0.213599 | MAE=0.189968 | mean_abs_bias=0.171319
+ethylene_CO | validation_hybrid_focus_offset | R2=0.85680 | RMSE=0.126476 | MAE=0.103086 | mean_abs_bias=0.054256
+ethylene_methane | raw_no_correction | R2=0.88277 | RMSE=0.126931 | MAE=0.098120 | mean_abs_bias=0.025633
+ethylene_methane | validation_mean_offset | R2=0.91514 | RMSE=0.124880 | MAE=0.096104 | mean_abs_bias=0.025626
+ethylene_methane | validation_median_offset | R2=0.91369 | RMSE=0.125212 | MAE=0.096451 | mean_abs_bias=0.026888
+ethylene_methane | validation_lowgas_mean_offset | R2=0.91419 | RMSE=0.127648 | MAE=0.099154 | mean_abs_bias=0.037074
+ethylene_methane | validation_lowgas_median_offset | R2=0.91651 | RMSE=0.124956 | MAE=0.096328 | mean_abs_bias=0.024445
+ethylene_methane | validation_hybrid_focus_offset | R2=0.91644 | RMSE=0.124655 | MAE=0.095908 | mean_abs_bias=0.023981
+
+IMPORTANT INTERPRETATION:
+- Low-gas baseline is a proxy based on chamber-filtered normalized gas inputs, not a direct independent zero-gas reference.
+- Constant validation offsets are diagnostic post-hoc calibration, not a retrained physical model.
+- validation_hybrid_focus_offset uses low-gas median offsets for sensors 9, 10, 13, and 14, and validation median offsets for the other sensors; this is an exploratory sensor-specific policy.
+- Linear residual slopes are descriptive only; they are not extrapolated as corrections.
+- Compare all-sensor macro metrics and per-sensor metrics before selecting any calibration method.

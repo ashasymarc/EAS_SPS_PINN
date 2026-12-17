@@ -1,0 +1,101 @@
+PART 2 V5: COMMON-EVENT / PAIRED-SENSOR DIAGNOSTICS
+Same event interval and same time samples are used for S9, S10, S13 and S14.
+No model training, calibration, or checkpoint modification.
+
+COMMON EVENT COUNTS
+dataset           split     
+ethylene_CO       test          9
+                  train         8
+                  validation    2
+ethylene_methane  test          6
+                  train         2
+                  validation    1
+
+SENSOR TRAIN-TEST SHIFTS
+         dataset  sensor  n_train_common_events  n_validation_common_events  n_test_common_events  train_median_lnG  validation_median_lnG  test_median_lnG  test_minus_train_median_lnG  bootstrap_95ci_low  bootstrap_95ci_high    bootstrap_ci_status  train_between_event_MAD_lnG  test_between_event_MAD_lnG
+     ethylene_CO       9                      8                           2                     9          6.739372               6.709134         6.860057                     0.120684            0.044868             0.579466              available                     0.076460                    0.067265
+     ethylene_CO      10                      8                           2                     9          6.698796               6.658898         6.851080                     0.152284            0.038368             0.317973              available                     0.080712                    0.088103
+     ethylene_CO      13                      8                           2                     9          6.612892               6.541773         6.512332                    -0.100560           -0.168345            -0.057555              available                     0.035335                    0.035094
+     ethylene_CO      14                      8                           2                     9          6.691956               6.622992         6.601886                    -0.090069           -0.136811            -0.033157              available                     0.039337                    0.037152
+ethylene_methane       9                      2                           1                     6          8.096166               8.104618         8.128139                     0.031973                 NaN                  NaN unavailable_lt5_events                     0.013593                    0.010034
+ethylene_methane      10                      2                           1                     6          7.877734               7.885832         7.907694                     0.029960                 NaN                  NaN unavailable_lt5_events                     0.012246                    0.010663
+ethylene_methane      13                      2                           1                     6          6.219882               6.305262         6.208245                    -0.011637                 NaN                  NaN unavailable_lt5_events                     0.057856                    0.038227
+ethylene_methane      14                      2                           1                     6          6.181450               6.267950         6.168627                    -0.012823                 NaN                  NaN unavailable_lt5_events                     0.068545                    0.038213
+
+PAIRED SENSOR CONTRASTS
+         dataset sensor_pair  n_train_common_events  n_validation_common_events  n_test_common_events  train_pair_median_lnG  test_pair_median_lnG  test_minus_train_pair_median_lnG  bootstrap_95ci_low  bootstrap_95ci_high    bootstrap_ci_status
+     ethylene_CO      S9-S10                      8                           2                     9               0.007408              0.008976                          0.001568           -0.038104             0.232490              available
+     ethylene_CO      S9-S13                      8                           2                     9               0.160912              0.347725                          0.186813            0.137903             0.757670              available
+     ethylene_CO      S9-S14                      8                           2                     9               0.075645              0.258170                          0.182526            0.118467             0.738670              available
+     ethylene_CO     S10-S13                      8                           2                     9               0.122833              0.338749                          0.215916            0.142803             0.496177              available
+     ethylene_CO     S10-S14                      8                           2                     9               0.042987              0.249194                          0.206207            0.119763             0.440453              available
+     ethylene_CO     S13-S14                      8                           2                     9              -0.074613             -0.098183                         -0.023570           -0.028901            -0.013540              available
+ethylene_methane      S9-S10                      2                           1                     6               0.218431              0.220213                          0.001782                 NaN                  NaN unavailable_lt5_events
+ethylene_methane      S9-S13                      2                           1                     6               1.876284              1.927872                          0.051588                 NaN                  NaN unavailable_lt5_events
+ethylene_methane      S9-S14                      2                           1                     6               1.914716              1.967490                          0.052774                 NaN                  NaN unavailable_lt5_events
+ethylene_methane     S10-S13                      2                           1                     6               1.657852              1.707437                          0.049585                 NaN                  NaN unavailable_lt5_events
+ethylene_methane     S10-S14                      2                           1                     6               1.696284              1.747056                          0.050771                 NaN                  NaN unavailable_lt5_events
+ethylene_methane     S13-S14                      2                           1                     6               0.038432              0.039609                          0.001177                 NaN                  NaN unavailable_lt5_events
+
+GAS CONTEXT
+         dataset      split  n_common_events  gas_x_median_of_event_medians_ppm  gas_x_event_median_MAD_ppm  gas_e_median_of_event_medians_ppm  gas_e_event_median_MAD_ppm
+     ethylene_CO       test                9                       0.000000e+00                0.000000e+00                                0.0                         0.0
+     ethylene_CO      train                8                       8.881784e-16                1.316813e-15                                0.0                         0.0
+     ethylene_CO validation                2                       0.000000e+00                0.000000e+00                                0.0                         0.0
+ethylene_methane       test                6                       0.000000e+00                0.000000e+00                                0.0                         0.0
+ethylene_methane      train                2                       0.000000e+00                0.000000e+00                                0.0                         0.0
+ethylene_methane validation                1                       0.000000e+00                0.000000e+00                                0.0                         0.0
+
+PAIRWISE GAS CORRELATIONS (DESCRIPTIVE ONLY)
+         dataset sensor_pair   gas  n_common_events  spearman_rho  spearman_pvalue_descriptive_only
+     ethylene_CO      S9-S10 gas_x               19     -0.367778                          0.121345
+     ethylene_CO      S9-S10 gas_e               19     -0.035904                          0.883982
+     ethylene_CO      S9-S13 gas_x               19     -0.485467                          0.035113
+     ethylene_CO      S9-S13 gas_e               19      0.382515                          0.106026
+     ethylene_CO      S9-S14 gas_x               19     -0.520547                          0.022313
+     ethylene_CO      S9-S14 gas_e               19      0.382515                          0.106026
+     ethylene_CO     S10-S13 gas_x               19     -0.399463                          0.090190
+     ethylene_CO     S10-S13 gas_e               19      0.382515                          0.106026
+     ethylene_CO     S10-S14 gas_x               19     -0.399463                          0.090190
+     ethylene_CO     S10-S14 gas_e               19      0.382515                          0.106026
+     ethylene_CO     S13-S14 gas_x               19      0.317986                          0.184601
+     ethylene_CO     S13-S14 gas_e               19     -0.278946                          0.247481
+ethylene_methane      S9-S10 gas_x                9     -0.410792                          0.272071
+ethylene_methane      S9-S10 gas_e                9      0.273861                          0.475797
+ethylene_methane      S9-S13 gas_x                9     -0.136931                          0.725369
+ethylene_methane      S9-S13 gas_e                9     -0.547723                          0.126870
+ethylene_methane      S9-S14 gas_x                9     -0.136931                          0.725369
+ethylene_methane      S9-S14 gas_e                9     -0.547723                          0.126870
+ethylene_methane     S10-S13 gas_x                9     -0.136931                          0.725369
+ethylene_methane     S10-S13 gas_e                9     -0.547723                          0.126870
+ethylene_methane     S10-S14 gas_x                9     -0.136931                          0.725369
+ethylene_methane     S10-S14 gas_e                9     -0.547723                          0.126870
+ethylene_methane     S13-S14 gas_x                9      0.273861                          0.475797
+ethylene_methane     S13-S14 gas_e                9     -0.410792                          0.272071
+
+ROBUST EVENT-TIME SLOPES
+         dataset      split  sensor  n_common_events  theil_sen_slope_lnG_per_1000s
+     ethylene_CO       test       9                9                       0.005529
+     ethylene_CO       test      10                9                       0.009142
+     ethylene_CO       test      13                9                      -0.004340
+     ethylene_CO       test      14                9                      -0.004695
+     ethylene_CO      train       9                8                       0.037788
+     ethylene_CO      train      10                8                       0.017224
+     ethylene_CO      train      13                8                      -0.010021
+     ethylene_CO      train      14                8                      -0.007521
+     ethylene_CO validation       9                2                            NaN
+     ethylene_CO validation      10                2                            NaN
+     ethylene_CO validation      13                2                            NaN
+     ethylene_CO validation      14                2                            NaN
+ethylene_methane       test       9                6                       0.002060
+ethylene_methane       test      10                6                       0.001772
+ethylene_methane       test      13                6                      -0.006716
+ethylene_methane       test      14                6                      -0.006150
+ethylene_methane      train       9                2                            NaN
+ethylene_methane      train      10                2                            NaN
+ethylene_methane      train      13                2                            NaN
+ethylene_methane      train      14                2                            NaN
+ethylene_methane validation       9                1                            NaN
+ethylene_methane validation      10                1                            NaN
+ethylene_methane validation      13                1                            NaN
+ethylene_methane validation      14                1                            NaN

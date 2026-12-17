@@ -1,0 +1,78 @@
+PART 2 V7: PRIOR GAS EXPOSURE BEYOND TIME
+Partial Spearman controls ranked event time.
+P-values use a small-sample t approximation; q-values use BH within dataset.
+LOOCV compares rank-space time-only and time-plus-one-exposure models.
+All analyses are exploratory and do not establish causality.
+
+TIME TREND SUMMARY
+         dataset outcome  n_events  spearman_rho_vs_event_time  theil_sen_slope_lnG_per_1000s
+     ethylene_CO      S9        19                    0.847368                       0.009141
+     ethylene_CO     S10        19                    0.803509                       0.009985
+     ethylene_CO     S13        19                   -0.963158                      -0.005902
+     ethylene_CO     S14        19                   -0.963158                      -0.005058
+     ethylene_CO  S9-S10        19                    0.101754                       0.000036
+     ethylene_CO  S9-S13        19                    0.917544                       0.013751
+     ethylene_CO  S9-S14        19                    0.922807                       0.012839
+     ethylene_CO S10-S13        19                    0.885965                       0.014764
+     ethylene_CO S10-S14        19                    0.880702                       0.014039
+     ethylene_CO S13-S14        19                   -0.708772                      -0.001066
+ethylene_methane      S9         9                    0.850000                       0.001663
+ethylene_methane     S10         9                    0.883333                       0.001597
+ethylene_methane     S13         9                   -0.400000                      -0.003006
+ethylene_methane     S14         9                   -0.300000                      -0.003373
+ethylene_methane  S9-S10         9                    0.550000                       0.000088
+ethylene_methane  S9-S13         9                    0.550000                       0.003649
+ethylene_methane  S9-S14         9                    0.583333                       0.004187
+ethylene_methane S10-S13         9                    0.583333                       0.003540
+ethylene_methane S10-S14         9                    0.583333                       0.004312
+ethylene_methane S13-S14         9                    0.250000                       0.000223
+
+TOP TIME-ADJUSTED EXPOSURE ASSOCIATIONS
+
+ethylene_CO
+    dataset outcome     exposure_feature  n_events  raw_spearman_rho  exposure_time_spearman_rho  partial_spearman_rho_controlling_time  partial_p_approx  loocv_rmse_time_only_rank  loocv_rmse_time_plus_exposure_rank  loocv_rmse_improvement_pct  partial_q_bh_within_dataset
+ethylene_CO  S9-S10  gas_e_pre_max_1000s        19          0.504087                   -0.483566                               0.635409          0.004601                   6.140840                            5.000943                   18.562559                     0.530311
+ethylene_CO  S9-S10    gas_x_pre_max_60s        19         -0.530612                    0.347796                              -0.606839          0.007576                   6.140840                            4.998334                   18.605046                     0.530311
+ethylene_CO  S9-S14  gas_x_pre_max_1000s        19          0.314158                    0.137836                               0.489961          0.039011                   2.300352                            2.156401                    6.257793                     0.932925
+ethylene_CO     S14   gas_x_pre_mean_60s        19         -0.612479                    0.521969                              -0.478393          0.044615                   1.585136                            1.620039                   -2.201938                     0.932925
+ethylene_CO  S9-S10    gas_e_pre_max_60s        19          0.343009                   -0.508357                               0.460777          0.054299                   6.140840                            5.766798                    6.091053                     0.932925
+ethylene_CO     S10  gas_x_pre_max_1000s        19          0.382180                    0.137836                               0.460352          0.054551                   3.553787                            3.430366                    3.472952                     0.932925
+ethylene_CO S13-S14 gas_e_pre_mean_1800s        19          0.078947                   -0.505263                              -0.458580          0.055610                   4.267612                            3.980798                    6.720718                     0.932925
+ethylene_CO     S13  gas_x_pre_mean_300s        19         -0.364616                    0.256647                              -0.451756          0.059832                   1.590409                            1.606456                   -1.009046                     0.932925
+ethylene_CO  S9-S10  gas_x_pre_max_1000s        19         -0.417087                    0.137836                              -0.437538          0.069393                   6.140840                            5.743936                    6.463358                     0.932925
+ethylene_CO  S9-S10  gas_x_pre_mean_300s        19         -0.389396                    0.256647                              -0.432154          0.073294                   6.140840                            6.051484                    1.455109                     0.932925
+ethylene_CO      S9  gas_x_pre_max_1000s        19          0.338324                    0.137836                               0.421203          0.081723                   3.159057                            3.076424                    2.615755                     0.932925
+ethylene_CO     S13   gas_x_pre_mean_60s        19         -0.594904                    0.521969                              -0.401780          0.098385                   1.590409                            1.683683                   -5.864817                     0.932925
+ethylene_CO  S9-S10  gas_x_pre_mean_600s        19         -0.394706                   -0.042480                              -0.392775          0.106887                   6.140840                            6.055835                    1.384258                     0.932925
+ethylene_CO     S10  gas_e_pre_max_1000s        19         -0.588845                   -0.483566                              -0.384395          0.115259                   3.553787                            3.517798                    1.012688                     0.932925
+ethylene_CO S10-S13  gas_e_pre_max_1000s        19         -0.584384                   -0.483566                              -0.384210          0.115449                   2.768109                            2.737724                    1.097679                     0.932925
+ethylene_CO     S14  gas_x_pre_mean_300s        19         -0.345146                    0.256647                              -0.376851          0.123184                   1.585136                            1.665878                   -5.093718                     0.932925
+ethylene_CO     S13  gas_x_pre_mean_600s        19         -0.060179                   -0.042480                              -0.376242          0.123841                   1.590409                            1.600610                   -0.641449                     0.932925
+ethylene_CO S10-S14  gas_x_pre_max_1000s        19          0.297152                    0.137836                               0.374635          0.125584                   2.822842                            2.835964                   -0.464881                     0.932925
+ethylene_CO S10-S14  gas_e_pre_max_1000s        19         -0.580815                   -0.483566                              -0.373696          0.126611                   2.822842                            2.810364                    0.442032                     0.932925
+ethylene_CO S10-S13  gas_x_pre_max_1000s        19          0.281936                    0.137836                               0.347942          0.157102                   2.768109                            2.785509                   -0.628581                     0.988566
+
+ethylene_methane
+         dataset outcome     exposure_feature  n_events  raw_spearman_rho  exposure_time_spearman_rho  partial_spearman_rho_controlling_time  partial_p_approx  loocv_rmse_time_only_rank  loocv_rmse_time_plus_exposure_rank  loocv_rmse_improvement_pct  partial_q_bh_within_dataset
+ethylene_methane     S14  gas_x_pre_mean_300s         9          0.916667                   -0.283333                               0.909076          0.001753                   3.119067                            1.391338                   55.392510                     0.071898
+ethylene_methane     S14    gas_e_pre_max_60s         9         -0.912142                    0.326363                              -0.902992          0.002119                   3.119067                            1.475363                   52.698570                     0.071898
+ethylene_methane     S13  gas_x_pre_mean_300s         9          0.900000                   -0.283333                               0.894999          0.002671                   2.985290                            1.362029                   54.375333                     0.071898
+ethylene_methane  S9-S14  gas_x_pre_mean_600s         9         -0.900000                   -0.416667                              -0.889725          0.003081                   2.556876                            1.653030                   35.349602                     0.071898
+ethylene_methane S10-S14  gas_x_pre_mean_600s         9         -0.900000                   -0.416667                              -0.889725          0.003081                   2.556876                            1.653030                   35.349602                     0.071898
+ethylene_methane S10-S13  gas_x_pre_mean_600s         9         -0.900000                   -0.416667                              -0.889725          0.003081                   2.556876                            1.653030                   35.349602                     0.071898
+ethylene_methane     S13    gas_e_pre_max_60s         9         -0.895405                    0.326363                              -0.882873          0.003672                   2.985290                            1.501280                   49.710748                     0.073449
+ethylene_methane  S9-S13  gas_x_pre_mean_600s         9         -0.883333                   -0.416667                              -0.861636          0.005954                   2.575497                            1.856531                   27.915651                     0.104196
+ethylene_methane  S9-S13   gas_e_pre_mean_60s         9          0.887037                    0.610884                               0.833389          0.010166                   2.575497                            1.735959                   32.597135                     0.158134
+ethylene_methane S10-S13    gas_e_pre_max_60s         9          0.811723                    0.326363                               0.809296          0.014953                   2.556876                            1.774924                   30.582312                     0.174456
+ethylene_methane  S9-S14    gas_e_pre_max_60s         9          0.811723                    0.326363                               0.809296          0.014953                   2.556876                            1.774924                   30.582312                     0.174456
+ethylene_methane S10-S14    gas_e_pre_max_60s         9          0.811723                    0.326363                               0.809296          0.014953                   2.556876                            1.774924                   30.582312                     0.174456
+ethylene_methane  S9-S14  gas_x_pre_mean_300s         9         -0.783333                   -0.283333                              -0.793448          0.018759                   2.556876                            1.715341                   32.912643                     0.175082
+ethylene_methane S10-S14  gas_x_pre_mean_300s         9         -0.783333                   -0.283333                              -0.793448          0.018759                   2.556876                            1.715341                   32.912643                     0.175082
+ethylene_methane S10-S13  gas_x_pre_mean_300s         9         -0.783333                   -0.283333                              -0.793448          0.018759                   2.556876                            1.715341                   32.912643                     0.175082
+ethylene_methane     S13  gas_x_pre_mean_600s         9          0.816667                   -0.416667                               0.780156          0.022376                   2.985290                            2.481566                   16.873536                     0.181843
+ethylene_methane  S9-S13  gas_x_pre_max_1000s         9         -0.800000                   -0.350000                              -0.776516          0.023437                   2.575497                            1.982490                   23.024966                     0.181843
+ethylene_methane  S9-S13 gas_x_pre_mean_1800s         9         -0.850000                   -0.650000                              -0.775994          0.023591                   2.575497                            1.981651                   23.057559                     0.181843
+ethylene_methane  S9-S13    gas_e_pre_max_60s         9          0.786618                    0.326363                               0.769054          0.025707                   2.575497                            1.901060                   26.186695                     0.181843
+ethylene_methane S10-S13   gas_e_pre_mean_60s         9          0.845196                    0.610884                               0.760187          0.028575                   2.556876                            1.989971                   22.171779                     0.181843
+
+Interpretation caution: small event counts, correlated exposures, and chronological splits limit inference.

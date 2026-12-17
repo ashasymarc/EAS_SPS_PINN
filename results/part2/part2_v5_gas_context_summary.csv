@@ -1,0 +1,7 @@
+dataset,split,n_common_events,gas_x_median_of_event_medians_ppm,gas_x_event_median_MAD_ppm,gas_e_median_of_event_medians_ppm,gas_e_event_median_MAD_ppm
+ethylene_CO,test,9,0.0,0.0,0.0,0.0
+ethylene_CO,train,8,8.881784197001252e-16,1.3168133250474056e-15,0.0,0.0
+ethylene_CO,validation,2,0.0,0.0,0.0,0.0
+ethylene_methane,test,6,0.0,0.0,0.0,0.0
+ethylene_methane,train,2,0.0,0.0,0.0,0.0
+ethylene_methane,validation,1,0.0,0.0,0.0,0.0

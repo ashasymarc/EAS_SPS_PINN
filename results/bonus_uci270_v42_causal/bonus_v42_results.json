@@ -1,0 +1,318 @@
+{
+  "version": "V4.2 causal current-batch sensor quality gating",
+  "labelled_calibration_batches": [
+    1,
+    2
+  ],
+  "unlabelled_drift_adaptation_batches": "current batch only, independently for each held-out batch",
+  "held_out_evaluation_batches": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "pre_specified_gates": {
+    "all16": null,
+    "r2_ge_0_50": 0.5,
+    "r2_ge_0_70": 0.7
+  },
+  "minimum_sensors_required": 3,
+  "gate_selection_uses_held_out_labels": false,
+  "held_out_labels_accessed_only_after_predictions_frozen": true,
+  "models": [
+    "physics_weighted",
+    "physics_weighted_median",
+    "data_only_ridge"
+  ],
+  "held_out_summary": {
+    "acetaldehyde": {
+      "all16": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.7711142217183551,
+          "weighted_log_rmse": 1.309566997777465
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.573314611753859,
+          "weighted_log_rmse": 1.2893773071695713
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.573853000329495,
+          "weighted_log_rmse": 1.2277225408743973
+        }
+      },
+      "r2_ge_0_50": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.7711142217183551,
+          "weighted_log_rmse": 1.309566997777465
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.573314611753859,
+          "weighted_log_rmse": 1.2893773071695713
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.573853000329495,
+          "weighted_log_rmse": 1.2277225408743973
+        }
+      },
+      "r2_ge_0_70": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.7711142217183551,
+          "weighted_log_rmse": 1.309566997777465
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.573314611753859,
+          "weighted_log_rmse": 1.2893773071695713
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.573853000329495,
+          "weighted_log_rmse": 1.2277225408743973
+        }
+      }
+    },
+    "acetone": {
+      "all16": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 1.2240088001421667e+25,
+          "weighted_log_rmse": 1.4043769418633167
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.39506852055795394,
+          "weighted_log_rmse": 0.6571278413544589
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.37385022609370094,
+          "weighted_log_rmse": 0.6391429543294356
+        }
+      },
+      "r2_ge_0_50": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 1.2240088001421667e+25,
+          "weighted_log_rmse": 1.4043769418633167
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.39506852055795394,
+          "weighted_log_rmse": 0.6571278413544589
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.37385022609370094,
+          "weighted_log_rmse": 0.6391429543294356
+        }
+      },
+      "r2_ge_0_70": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 1.2240088001421667e+25,
+          "weighted_log_rmse": 1.4043769418633167
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.39506852055795394,
+          "weighted_log_rmse": 0.6571278413544589
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.37385022609370094,
+          "weighted_log_rmse": 0.6391429543294356
+        }
+      }
+    },
+    "ammonia": {
+      "all16": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 13989.409079352,
+          "weighted_log_rmse": 1.8993425173715865
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.8039021464141497,
+          "weighted_log_rmse": 1.0898559355357924
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.8521395249010217,
+          "weighted_log_rmse": 1.1702747929783457
+        }
+      },
+      "r2_ge_0_50": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 13989.409079352,
+          "weighted_log_rmse": 1.8993425173715865
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.8086229157130339,
+          "weighted_log_rmse": 1.0836694487425127
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.8751447902862869,
+          "weighted_log_rmse": 1.0315977520476665
+        }
+      },
+      "r2_ge_0_70": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 13989.409079352,
+          "weighted_log_rmse": 1.8993425173715865
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.823349667667819,
+          "weighted_log_rmse": 1.1273566796968892
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.6267290072676419,
+          "weighted_log_rmse": 1.0322433999257306
+        }
+      }
+    },
+    "ethanol": {
+      "all16": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 1.498636305041508,
+          "weighted_log_rmse": 0.9318435850828991
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 11.762702920431545,
+          "weighted_log_rmse": 2.602301791204456
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 15.075572884421288,
+          "weighted_log_rmse": 3.010493240151135
+        }
+      }
+    },
+    "ethylene": {
+      "all16": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 169807904280621.94,
+          "weighted_log_rmse": 2.805495665903125
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.6928054144482337,
+          "weighted_log_rmse": 0.5687775846286212
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.46434033249445716,
+          "weighted_log_rmse": 0.5102500337003931
+        }
+      },
+      "r2_ge_0_50": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 169807904280621.94,
+          "weighted_log_rmse": 2.805495665903125
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.6974446362104395,
+          "weighted_log_rmse": 0.5668260892992962
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.46277914551744465,
+          "weighted_log_rmse": 0.5082001037285903
+        }
+      },
+      "r2_ge_0_70": {
+        "data_only_ridge": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 169807904280621.94,
+          "weighted_log_rmse": 2.805495665903125
+        },
+        "physics_weighted": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.7038774852508807,
+          "weighted_log_rmse": 0.5738133195927085
+        },
+        "physics_weighted_median": {
+          "n_batches": 8,
+          "weighted_mean_batch_relative_rmse": 0.4433868321459859,
+          "weighted_log_rmse": 0.5061519526220891
+        }
+      }
+    },
+    "toluene": {
+      "all16": {
+        "data_only_ridge": {
+          "n_batches": 5,
+          "weighted_mean_batch_relative_rmse": 3.436112581130208,
+          "weighted_log_rmse": 1.0244471080967967
+        },
+        "physics_weighted": {
+          "n_batches": 5,
+          "weighted_mean_batch_relative_rmse": 0.8242569278438376,
+          "weighted_log_rmse": 1.715460972605387
+        },
+        "physics_weighted_median": {
+          "n_batches": 5,
+          "weighted_mean_batch_relative_rmse": 0.824564152707005,
+          "weighted_log_rmse": 1.6638479588086093
+        }
+      },
+      "r2_ge_0_50": {
+        "data_only_ridge": {
+          "n_batches": 5,
+          "weighted_mean_batch_relative_rmse": 3.436112581130208,
+          "weighted_log_rmse": 1.0244471080967967
+        },
+        "physics_weighted": {
+          "n_batches": 5,
+          "weighted_mean_batch_relative_rmse": 0.8242569278438376,
+          "weighted_log_rmse": 1.715460972605387
+        },
+        "physics_weighted_median": {
+          "n_batches": 5,
+          "weighted_mean_batch_relative_rmse": 0.824564152707005,
+          "weighted_log_rmse": 1.6638479588086093
+        }
+      },
+      "r2_ge_0_70": {
+        "data_only_ridge": {
+          "n_batches": 5,
+          "weighted_mean_batch_relative_rmse": 3.436112581130208,
+          "weighted_log_rmse": 1.0244471080967967
+        },
+        "physics_weighted": {
+          "n_batches": 5,
+          "weighted_mean_batch_relative_rmse": 0.8242569278438376,
+          "weighted_log_rmse": 1.715460972605387
+        },
+        "physics_weighted_median": {
+          "n_batches": 5,
+          "weighted_mean_batch_relative_rmse": 0.824564152707005,
+          "weighted_log_rmse": 1.6638479588086093
+        }
+      }
+    }
+  },
+  "important_interpretation": "Thresholds are pre-specified sensitivity configurations, not a licence to choose the best threshold from held-out batches. Drift offsets for each held-out batch are estimated from that batch only; no future-batch features or labels are used. This is batch-transductive, not per-sample online adaptation. Use internal validation for model selection and report held-out results once."
+}

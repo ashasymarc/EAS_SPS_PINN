@@ -1,0 +1,21 @@
+PART 2 V4: EVENT-LEVEL BASELINE ANALYSIS
+Input: part2_v3_lowgas_runs.csv
+No training, fine-tuning, calibration, or checkpoint modification.
+Within-event change = post-dwell event median - raw event median.
+Between-event baseline = distribution of post-dwell medians across separate low-gas runs.
+Main descriptive setting: 2tau dwell and at least 30 accepted samples per event.
+Bootstrap intervals are exploratory, require >=5 events per split, and assume event-level resampling; events may not be fully independent.
+Low-gas remains a proxy, not an independently measured zero-gas reference.
+
+DATASET: ethylene_CO
+S9 | n_train=8 n_validation=2 n_test=9 | train median=6.739782 | test median=6.861627 | test-train=0.121846 | bootstrap95CI=[0.044762, 0.580049]
+S10 | n_train=8 n_validation=2 n_test=9 | train median=6.698796 | test median=6.851080 | test-train=0.152285 | bootstrap95CI=[0.049455, 0.317973]
+S13 | n_train=8 n_validation=2 n_test=9 | train median=6.614571 | test median=6.514289 | test-train=-0.100282 | bootstrap95CI=[-0.164185, -0.056907]
+S14 | n_train=8 n_validation=2 n_test=10 | train median=6.695513 | test median=6.621443 | test-train=-0.074070 | bootstrap95CI=[-0.138050, -0.034088]
+
+DATASET: ethylene_methane
+S9 | n_train=2 n_validation=1 n_test=6 | train median=8.096450 | test median=8.128532 | test-train=0.032081 | bootstrap95CI=unavailable (<5 events in at least one split)
+S10 | n_train=2 n_validation=1 n_test=6 | train median=7.877734 | test median=7.907694 | test-train=0.029960 | bootstrap95CI=unavailable (<5 events in at least one split)
+S13 | n_train=9 n_validation=7 n_test=13 | train median=6.392761 | test median=6.249712 | test-train=-0.143049 | bootstrap95CI=[-0.209713, 0.119566]
+S14 | n_train=9 n_validation=7 n_test=13 | train median=6.371197 | test median=6.223159 | test-train=-0.148038 | bootstrap95CI=[-0.216440, 0.120899]
+

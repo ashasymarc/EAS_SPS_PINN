@@ -1,0 +1,2 @@
+dataset,rmse_x_ppm,r2_x,lag_x_s,rmse_ethylene_ppm,r2_ethylene,lag_ethylene_s,test_physics_residual_norm
+ethylene_methane,46.339714846222094,0.49677594502416067,3,2.85005953794602,0.7067713745162135,13,2.199766159057617
