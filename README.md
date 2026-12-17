@@ -1,216 +1,275 @@
-# EAS SPS PINN — Gas Sensor Array Signal Processing & Modelling
+# EAS SPS PINN
 
-Repository proyek EAS Sistem Pengolahan Sinyal (SPS) kelompok 9. Proyek ini menggabungkan pemrosesan sinyal, identifikasi sistem, inverse problem, continuous-time Physics-Informed Neural Network (PINN), serta analisis bonus sensor drift pada larik sensor gas metal-oxide (MOX).
+**Physics-Informed Neural Network untuk Sinyal Larik Sensor Gas: Pemrosesan, Identifikasi, Inversi, dan Model Waktu-Kontinu**
 
-## Isi repository
+Repository ini berisi implementasi, hasil eksperimen, dashboard, dan dokumen akhir proyek **EAS Sistem Pengolahan Sinyal (SPS), Kelompok 9** dari Departemen Teknik Instrumentasi, Fakultas Vokasi, Institut Teknologi Sepuluh Nopember (ITS).
 
-- **Dashboard Streamlit** untuk menelusuri hasil eksperimen yang sudah tersimpan.
-- **Source code** pemrosesan sinyal dan model PINN.
-- **Hasil eksperimen** dalam JSON, CSV, NPZ, dan checkpoint model.
-- **Dataset UCI 308** dan cache hasil preprocessing UCI 322.
-- **Laporan IEEE** final beserta source LaTeX dan gambar.
-- **PDF presentasi proyek** sebagai berkas sementara; ganti file di `presentation/` dengan versi revisi sebelum final push.
+Proyek mengkaji sinyal dari larik sensor gas *metal-oxide semiconductor* (MOX) melalui pemrosesan sinyal digital dan tiga pendekatan *Physics-Informed Neural Network* (PINN). Analisis tambahan dilakukan untuk mempelajari sensor drift lintas batch.
 
-## Ringkasan bagian proyek
+<p align="center">
+  <a href="report/EAS_SPS_Final_Report_IEEE.pdf"><strong>Laporan IEEE</strong></a>
+  &nbsp;·&nbsp;
+  <a href="presentation/EAS_SPS_PINN_Project_Presentation.pdf"><strong>Presentasi</strong></a>
+  &nbsp;·&nbsp;
+  <a href="README_DASHBOARD.md"><strong>Panduan Dashboard</strong></a>
+  &nbsp;·&nbsp;
+  <a href="DATASET_SETUP.md"><strong>Panduan Dataset</strong></a>
+</p>
 
-| Bagian laporan | Topik | Dataset |
-|---|---|---|
-| Part 1 | Preprocessing, PSD, FIR anti-aliasing, turunan, respons tangga, flow modulation | UCI 322 dan UCI 308 |
-| Part 2 (P1) | Identifikasi sistem sensor dan chamber menggunakan PINN | UCI 322 |
-| Part 3 (P2) | Inversi konsentrasi dengan data-driven dan physics-informed loss | UCI 322 |
-| Part 4 (P3) | Continuous-time PINN, estimasi konstanta waktu, dan validasi frekuensi | UCI 308 |
-| Bonus | Analisis drift dan generalisasi lintas batch | UCI 270 |
+---
 
-## Struktur folder
+## Daftar isi
+
+- [Gambaran proyek](#gambaran-proyek)
+- [Ruang lingkup eksperimen](#ruang-lingkup-eksperimen)
+- [Dataset](#dataset)
+- [Hasil utama](#hasil-utama)
+- [Struktur repository](#struktur-repository)
+- [Persiapan lingkungan](#persiapan-lingkungan)
+- [Menjalankan dashboard](#menjalankan-dashboard)
+- [Menjalankan eksperimen](#menjalankan-eksperimen)
+- [Pengujian dan validasi](#pengujian-dan-validasi)
+- [Reproduksibilitas dan batasan data](#reproduksibilitas-dan-batasan-data)
+- [Catatan metodologis](#catatan-metodologis)
+- [Dokumentasi dan integritas berkas](#dokumentasi-dan-integritas-berkas)
+- [Lisensi dan penggunaan](#lisensi-dan-penggunaan)
+
+## Gambaran proyek
+
+Larik sensor MOX menghasilkan respons yang dipengaruhi oleh konsentrasi gas, dinamika sensor, kondisi chamber, serta perubahan baseline. Karena itu, proyek ini tidak hanya memproses sinyal, tetapi juga menghubungkan karakteristik dinamis sensor dengan model berbasis fisika.
+
+Alur pekerjaan terdiri atas empat bagian utama dan satu analisis bonus:
+
+1. **Pemrosesan sinyal:** menyiapkan data pada grid waktu seragam, menganalisis *power spectral density* (PSD), merancang filter FIR anti-aliasing, menghitung turunan sinyal, serta mengkaji respons tangga dan modulasi aliran.
+2. **Identifikasi sistem (P1):** mengestimasi parameter dinamis sensor dan chamber menggunakan model PINN dengan integrasi ODE yang terdiferensiasi.
+3. **Inverse problem (P2):** mengestimasi konsentrasi gas dengan menggabungkan *data-driven loss* dan residual fisika diskret.
+4. **Model waktu-kontinu (P3):** menggunakan turunan otomatis (*automatic differentiation*) untuk mengestimasi konstanta waktu dan mengevaluasi respons sensor.
+5. **Analisis bonus:** mengevaluasi pola drift dan generalisasi lintas batch pada dataset UCI 270.
+
+## Ruang lingkup eksperimen
+
+| Bagian | Fokus | Metode dan keluaran utama | Dataset |
+|---|---|---|---|
+| Part 1 | Pemrosesan sinyal | Grid seragam, PSD Welch, FIR anti-aliasing dan desimasi, turunan Savitzky–Golay, respons tangga, dan analisis flow modulation | UCI 322, UCI 308 |
+| Part 2 / P1 | Identifikasi sistem | PINN untuk dinamika sensor dan chamber; estimasi parameter serta analisis ablasi | UCI 322 |
+| Part 3 / P2 | Inversi konsentrasi | Kombinasi loss data dan residual fisika; eksperimen fraksi label, nilai lambda, dan beberapa seed | UCI 322 |
+| Part 4 / P3 | PINN waktu-kontinu | Residual ODE kontinu, `torch.autograd`, estimasi konstanta waktu, dan validasi frekuensi | UCI 308 |
+| Bonus | Sensor drift | Evaluasi decoder hukum pangkat dan adaptasi drift antar-batch | UCI 270 |
+
+## Dataset
+
+Dataset bersumber dari **UCI Machine Learning Repository**. Informasi ketersediaan file mentah dan tata letak folder dijelaskan lebih lanjut pada [`DATASET_SETUP.md`](DATASET_SETUP.md).
+
+| Dataset | Karakteristik pada proyek | File yang tersedia di repository | DOI sumber |
+|---|---|---|---|
+| UCI 322 — *Gas Sensor Array Under Dynamic Gas Mixtures* | Dua rekaman dinamis, 16 sensor, 100 Hz | Cache 1 Hz dan metadata; file mentah tidak disertakan | [10.24432/C5WP4C](https://doi.org/10.24432/C5WP4C) |
+| UCI 308 — *Gas Sensor Array Under Flow Modulation* | 58 rekaman, 16 sensor, 25 Hz, 300 s | `rawdata.csv.gz` dan `features.csv` | [10.24432/C5BG7G](https://doi.org/10.24432/C5BG7G) |
+| UCI 270 — *Gas Sensor Array Drift at Different Concentrations* | 13.910 sampel, 128 fitur, 6 gas, 10 batch | Hasil analisis dan prediksi; file batch mentah tidak disertakan | [10.24432/C5MK6M](https://doi.org/10.24432/C5MK6M) |
+
+## Hasil utama
+
+Ringkasan berikut mengikuti hasil yang dibahas dalam laporan IEEE terintegrasi. Rincian angka, konfigurasi, tabel, dan visualisasi tersedia di folder `results/` dan `figures/`.
+
+- **Part 1:** implementasi FIR menunjukkan kesesuaian numerik dengan referensi SciPy. Analisis juga mencakup karakteristik frekuensi, turunan, respons transien, dan modulasi aliran.
+- **Part 2 / P1:** nilai test R² yang dirangkum dalam laporan adalah 0,589 untuk ethylene–CO dan 0,883 untuk ethylene–methane. Performa tidak seragam pada seluruh kanal sensor.
+- **Part 3 / P2:** regularisasi fisika memberikan manfaat pada sebagian kondisi ketika label terbatas, tetapi tidak selalu mengungguli pendekatan data-driven pada setiap konfigurasi.
+- **Part 4 / P3:** estimasi konstanta waktu dari tiga sampel UCI 308 menghasilkan median sekitar 2,78 s dengan koefisien variasi antar-sampel rata-rata sekitar 0,118%.
+- **Bonus UCI 270:** manfaat decoder fisika berbeda antar-gas. Berdasarkan evaluasi pooled log-RMSE, Ridge lebih baik pada ethanol dan toluene.
+
+Angka di atas merupakan ringkasan hasil eksperimen yang dilaporkan, bukan klaim bahwa model unggul pada seluruh sensor, gas, atau kondisi pengujian. Batasan interpretasinya dijelaskan pada bagian [Catatan metodologis](#catatan-metodologis).
+
+## Struktur repository
 
 ```text
-.
-├── app.py
-├── requirements.txt
-├── requirements-dashboard.txt
-├── README.md
-├── README_DASHBOARD.md
-├── DATASET_SETUP.md
-├── SOURCE_CODE_GUIDE.md
-├── MANIFEST_SHA256.csv
-├── audit/
+EAS_SPS_PINN/
+├── app.py                         # Dashboard Streamlit
+├── requirements.txt               # Dependensi eksperimen dan aplikasi
+├── requirements-dashboard.txt     # Dependensi minimum dashboard
+├── README.md                      # Dokumentasi utama repository
+├── README_DASHBOARD.md             # Panduan dashboard
+├── DATASET_SETUP.md                # Sumber, tata letak, dan ketersediaan dataset
+├── SOURCE_CODE_GUIDE.md            # Peta source code
+├── MANIFEST_SHA256.csv             # Ukuran dan hash berkas
+├── audit/                          # Audit metodologi dan packaging
 ├── code/
-│   ├── core/                   # Modul Part 1 dan Part 2/P1
-│   ├── part3/                  # Runner P2 dan aset model/cache yang dibekukan
-│   ├── part4/                  # Implementasi P3
-│   ├── bonus/                  # Implementasi final bonus UCI 270
-│   └── build_submission_json.py
-├── datasets/
-│   ├── uci308/                 # Raw data dan features UCI 308
-│   ├── uci322/                 # README sumber data; raw files tidak disertakan
-│   └── uci270/                 # README sumber data; raw batches tidak disertakan
-├── processed/uci322/           # Cache 1 Hz dan metadata UCI 322
-├── results/                    # Hasil eksperimen final
-├── figures/                    # Visualisasi hasil
-├── report/                     # PDF laporan IEEE final
-├── report_latex/               # Source LaTeX dan semua gambar laporan
-└── presentation/               # PDF presentasi yang tersedia saat ini
+│   ├── core/                       # Modul pemrosesan sinyal dan P1
+│   ├── part3/                      # Implementasi dan aset eksperimen P2
+│   ├── part4/                      # Implementasi P3
+│   ├── bonus/                      # Analisis bonus UCI 270
+│   └── build_submission_json.py    # Penyusunan JSON submission
+├── datasets/                       # Dataset yang disertakan dan petunjuk raw data
+├── processed/                      # Cache preprocessing UCI 322
+├── results/                        # JSON, CSV, NPZ, dan checkpoint hasil eksperimen
+├── figures/                        # Visualisasi per bagian eksperimen
+├── report/                         # Laporan IEEE dalam PDF
+├── report_latex/                   # Source LaTeX dan aset laporan
+├── presentation/                   # Presentasi proyek dalam PDF
+├── tests/                          # Unit test API PINN
+└── tools/                           # Runner eksperimen dan validator submission
 ```
+
+Untuk penjelasan fungsi file Python yang lebih rinci, lihat [`SOURCE_CODE_GUIDE.md`](SOURCE_CODE_GUIDE.md).
+
+## Persiapan lingkungan
+
+Proyek menggunakan Python 3.10 atau lebih baru. Contoh berikut menggunakan **Windows PowerShell** dari direktori root repository.
+
+### 1. Buat virtual environment
+
+```powershell
+python -m venv .venv
+```
+
+### 2. Pasang seluruh dependensi eksperimen
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Jika hanya ingin menjalankan dashboard dan tidak melatih ulang model, dependensi minimum dapat dipasang melalui:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dashboard.txt
+```
+
+Virtual environment `.venv/` dikecualikan dari Git melalui `.gitignore` dan tidak perlu diunggah ke repository.
 
 ## Menjalankan dashboard
 
-Dashboard hanya membaca hasil eksperimen yang sudah disimpan. Dashboard **tidak melatih ulang model**.
+Dashboard menggunakan Streamlit untuk menelusuri hasil eksperimen yang sudah tersimpan. Aplikasi membaca berkas JSON, CSV, NPZ, checkpoint, dan gambar dari repository; **membuka dashboard tidak menjalankan ulang proses training PINN**.
 
-### Windows PowerShell
-
-```powershell
-py -3.10 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements-dashboard.txt
-python -m streamlit run app.py
-```
-
-Buka alamat yang ditampilkan Streamlit, umumnya `http://localhost:8501`.
-
-Untuk memasang seluruh dependensi eksperimen dan dashboard sekaligus, gunakan:
+Jalankan dari root repository:
 
 ```powershell
-python -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-## Menjalankan ulang eksperimen
+Streamlit akan menampilkan alamat lokal, umumnya `http://localhost:8501`. Buka alamat tersebut di browser. Jika dashboard tidak terbuka otomatis, salin alamat dari terminal.
 
-Setiap bagian memiliki satu perintah utama yang menjalankan pipeline, menyimpan tabel/figur, dan memperbarui JSON sesuai Lampiran A. Jalankan dari root repository menggunakan Python 3.10+ dan dependensi pada `requirements.txt`.
+Panduan halaman dashboard dan kebutuhan aset tersedia pada [`README_DASHBOARD.md`](README_DASHBOARD.md).
 
-### Bagian 1 — Prapemrosesan dan analisis sinyal
+## Menjalankan eksperimen
 
-Unduh `ethylene_CO.txt` dan `ethylene_methane.txt` dari UCI 322, lalu letakkan di `datasets/uci322/`. Setelah itu:
+Semua perintah berikut dijalankan dari **root repository**. Pastikan dependensi pada `requirements.txt` sudah terpasang. Runner dapat memperbarui hasil, tabel, grafik, dan JSON di folder repository.
+
+### Part 1 — Pemrosesan sinyal
+
+Sebelum menjalankan pipeline penuh, letakkan dua file mentah UCI 322 (`ethylene_CO.txt` dan `ethylene_methane.txt`) di `datasets/uci322/`.
 
 ```powershell
-python tools/run_part1.py
+.\.venv\Scripts\python.exe tools/run_part1.py
 ```
 
-Runner menjalankan validasi data, interpolasi grid 100 Hz, PSD Welch, FIR dua tahap dan desimasi, turunan Savitzky–Golay, respons tangga, analisis UCI 308, serta pembaruan `part1_metrics.json`. Raw UCI 270 tidak diperlukan untuk Bagian 1 dan validasinya dilewati.
+Runner mencakup validasi dan preprocessing, interpolasi grid 100 Hz, PSD Welch, FIR anti-aliasing dan desimasi, turunan Savitzky–Golay, analisis respons tangga, serta analisis UCI 308.
 
-### Bagian 2 — P1: Identifikasi sistem
+### Part 2 — P1: Identifikasi sistem
 
-Menggunakan cache 1 Hz yang sudah disertakan:
+Menggunakan cache UCI 322 1 Hz yang telah disertakan:
 
 ```powershell
-python tools/run_part2.py
+.\.venv\Scripts\python.exe tools/run_part2.py
 ```
 
-Default menjalankan 300 epoch, konfigurasi utama W=300 s, ablasi W=600 s, seed 2026, menyimpan checkpoint `results/part2/part2_models.pt`, dan memperbarui `part2_metrics.json`. Opsi seperti `--epochs`, `--window`, `--window2`, dan `--skip-ablation` dapat digunakan untuk pengujian cepat.
+Pengaturan default menjalankan 300 epoch, konfigurasi utama dengan window 300 s, ablasi window 600 s, dan seed 2026. Runner menyimpan checkpoint serta memperbarui metrik P1. Opsi seperti `--epochs`, `--window`, `--window2`, dan `--skip-ablation` tersedia untuk pengujian yang disesuaikan.
 
-### Bagian 3 — P2: Inverse problem
+### Part 3 — P2: Inverse problem
 
 ```powershell
-python tools/run_part3.py
+.\.venv\Scripts\python.exe tools/run_part3.py
 ```
 
-Runner otomatis memakai checkpoint P1 terbaru jika tersedia (atau checkpoint beku yang disertakan), lalu menjalankan dua dataset, tiga fraksi label, lima nilai lambda, dan tiga seed (90 konfigurasi), termasuk baseline physics-only serta rerata dan simpangan baku antar-seed. Hasil native dua dataset, tabel grid, prediksi, heatmap, plot estimasi, dan JSON ringkas sesuai Lampiran A dikumpulkan ke folder repository. Default `--epochs 24` mereproduksi pengaturan eksperimen yang dipakai dalam hasil proyek.
+Runner menggunakan checkpoint P1 terbaru jika tersedia atau checkpoint beku yang disertakan. Eksperimen penuh mencakup dua dataset, tiga fraksi label, lima nilai lambda, dan tiga seed, sehingga menghasilkan 90 konfigurasi training. Baseline physics-only dan ringkasan antar-seed juga disertakan. Pengaturan default menggunakan 24 epoch.
 
-### Bagian 4 — P3: PINN waktu-kontinu
+### Part 4 — P3: PINN waktu-kontinu
 
 ```powershell
-python tools/run_part4.py
+.\.venv\Scripts\python.exe tools/run_part4.py
 ```
 
-Default menjalankan sampel 3, 35, dan 57 dengan 1.000 langkah, `tau_min=0.2 s`, serta lambda multiplier 50. Hasil sensor, konstanta waktu, validasi frekuensi, tabel, figur, dan `part4_results.json` diperbarui.
+Pengaturan default menjalankan sampel 3, 35, dan 57 dengan 1.000 langkah, `tau_min = 0.2 s`, dan lambda multiplier 50. Hasil estimasi sensor, konstanta waktu, validasi frekuensi, tabel, dan figur disimpan ke repository.
 
-### Bonus — Drift UCI 270
+### Bonus — Analisis drift UCI 270
 
-Setelah mengunduh `batch1.dat` sampai `batch10.dat` ke `datasets/uci270/`:
+Untuk menjalankan ulang analisis bonus, unduh `batch1.dat` sampai `batch10.dat` dari sumber UCI 270 dan letakkan di `datasets/uci270/`.
 
 ```powershell
-python tools/run_bonus.py
+.\.venv\Scripts\python.exe tools/run_bonus.py
 ```
 
-### Validasi API dan berkas luaran
+**Catatan:** training ulang, terutama grid P2, membutuhkan waktu komputasi. Untuk melihat hasil yang sudah tersedia tanpa training ulang, jalankan dashboard.
 
-Jalankan pemeriksaan ringan tanpa melatih ulang model:
+## Pengujian dan validasi
+
+Unit test memeriksa API utama yang berkaitan dengan simulasi MOX, residual fisika diskret, entry point P2, dan penggunaan autograd pada P3.
 
 ```powershell
-python -m unittest discover -s tests -v
-python tools/validate_submission.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Untuk membangun ulang empat JSON dari hasil native yang sudah tersimpan:
+Validasi berkas submission:
 
 ```powershell
-python code/build_submission_json.py
+.\.venv\Scripts\python.exe tools/validate_submission.py
 ```
 
-## Catatan antarmuka implementasi
+Pemeriksaan validator mencakup struktur empat JSON utama, jumlah kanal dan konfigurasi, keberadaan laporan PDF, batas halaman, referensi gambar LaTeX, deklarasi penggunaan AI, serta aset dashboard. Validator juga memberi peringatan jika file mentah UCI 322 atau UCI 270 belum tersedia; peringatan tersebut berkaitan dengan reproduksi raw-data, bukan kerusakan hasil yang sudah disimpan.
 
-Modul EAS menyebut starter kit (`eas_data.py`, `eas_physics.py`, dan `eas_pinn.py`), tetapi starter kit tersebut tidak dibagikan kepada kelompok. Implementasi ini karena itu mengikuti persamaan, pembagian data, nama komponen, dan skema JSON yang dinyatakan secara eksplisit pada modul EAS.
-
-- `code/core/eas_physics.py`: `chamber_response`, `MOXArray.simulate`, dan `MOXArray.residual`.
-- `code/core/eas_pinn.py`: P1 serta façade `part3(...)` untuk memanggil implementasi P2.
-- `code/part3/code/eas_pinn_part3.py`: estimator P2, grid eksperimen, baseline, dan fungsi `part3(...)`.
-- `code/part4/code/eas_pinn_part4.py`: P3 dengan turunan `torch.autograd.grad`.
-
-Signature `part3(...)` yang didokumentasikan merupakan API repository ini. Karena starter kit asli tidak tersedia, kelompok tidak mengklaim signature tersebut identik dengan file starter yang tidak pernah diterima. Fungsi dan persamaan diuji melalui unit test repository.
-
-## Hasil dan laporan
-
-- Laporan terintegrasi: [`report/EAS_SPS_Final_Report_IEEE.pdf`](report/EAS_SPS_Final_Report_IEEE.pdf).
-- Source laporan: [`report_latex/main.tex`](report_latex/main.tex). Blok identitas tiga penulis sudah disusun dalam tiga kolom sejajar; PDF tetap 8 halaman dan isi per halaman tidak berubah.
-- PDF presentasi sementara: [`presentation/EAS_SPS_PINN_Project_Presentation.pdf`](presentation/EAS_SPS_PINN_Project_Presentation.pdf). Tim akan mengganti file ini dengan PDF presentasi revisi menggunakan nama/lokasi yang sama sebelum push final.
-- Hasil utama Part 1–4: folder `results/`.
-- Gambar hasil: folder `figures/`.
-- Audit metodologi dan batasan: [`audit/AUDIT_FINAL.md`](audit/AUDIT_FINAL.md).
-
-Untuk mengompilasi ulang laporan pada Windows, pasang MiKTeX atau TeX Live, lalu jalankan dari PowerShell:
+Untuk membangun ulang empat JSON submission dari hasil native yang tersedia:
 
 ```powershell
-Set-Location report_latex
-.\build_report.ps1
-Set-Location ..
+.\.venv\Scripts\python.exe code/build_submission_json.py
 ```
 
-PDF kompilasi akan dibuat sebagai `report_latex/main.pdf`. PDF laporan final yang disertakan berada di folder `report/`.
+## Reproduksibilitas dan batasan data
 
-## Dataset dan reproduksibilitas
+| Pekerjaan | Dapat dijalankan dari repository saat ini? | Keterangan |
+|---|---|---|
+| Dashboard | Ya | Menggunakan hasil eksperimen, cache, dan gambar yang disertakan. |
+| Part 1 penuh | Memerlukan file tambahan | Dua raw text UCI 322 diperlukan untuk mengulang preprocessing dari data 100 Hz. |
+| Part 2 / P1 | Ya | Cache UCI 322 1 Hz dan aset eksperimen disertakan. |
+| Part 3 / P2 | Ya, dengan aset yang disertakan | Menggunakan cache dan checkpoint P1; training ulang grid penuh memerlukan waktu komputasi. |
+| Part 4 / P3 | Ya | Dataset UCI 308 disertakan. |
+| Bonus UCI 270 | Memerlukan file tambahan | Sepuluh raw batch UCI 270 diperlukan untuk menjalankan ulang analisis. |
 
-- **UCI 322:** cache 1 Hz dan metadata disertakan. Raw text files tidak disertakan; diperlukan untuk mengulang preprocessing penuh dari 100 Hz.
-- **UCI 308:** `rawdata.csv.gz` dan `features.csv` disertakan.
-- **UCI 270:** raw batch files tidak disertakan; diperlukan untuk menjalankan ulang analisis bonus.
+Detail sumber data, DOI, dan struktur direktori raw data tersedia pada [`DATASET_SETUP.md`](DATASET_SETUP.md).
 
-Dashboard tetap dapat dibuka tanpa mengunduh raw UCI 322 dan UCI 270 karena menggunakan hasil eksperimen yang sudah tersimpan.
+## Catatan metodologis
 
-## Catatan interpretasi ilmiah
+Beberapa batasan penting perlu dipertahankan ketika membaca hasil:
 
-- Lag korelasi silang Part 1 merupakan lag dinamis efektif, bukan transport delay murni.
-- Pada Part 2/P1, sensor ethylene–CO 9, 10, dan 13 memiliki test R² negatif.
-- Pada Part 3/P2, lambda dipilih menggunakan validation; label test tidak digunakan untuk training atau early stopping.
-- Pada Part 4/P3, eksperimen hanya mencakup tiga sampel UCI 308. R² mengukur kecocokan respons sensor, bukan akurasi konsentrasi laten karena ground truth `u(t)` tidak tersedia.
-- Bonus UCI 270 bersifat batch-transductive, bukan adaptasi online per sampel. Kinerja decoder fisika tidak unggul pada semua gas; ethanol merupakan kasus kegagalan yang perlu dibahas.
+- Lag *cross-correlation* pada Part 1 merupakan lag dinamis efektif, bukan *transport delay* murni.
+- Pada Part 2/P1, beberapa kanal sensor ethylene–CO memiliki test R² negatif; performa model tidak seragam di seluruh kanal.
+- Pada Part 3/P2, lambda dipilih berdasarkan validation set. Label test tidak digunakan untuk training, *early stopping*, atau pemilihan lambda.
+- Part 4/P3 hanya mencakup tiga sampel UCI 308. Nilai R² menunjukkan kecocokan respons sensor, bukan akurasi konsentrasi laten karena ground truth `u(t)` tidak tersedia.
+- Analisis bonus UCI 270 bersifat *batch-transductive*, bukan adaptasi online per sampel. Decoder fisika tidak unggul untuk semua gas; ethanol merupakan salah satu kasus yang perlu diperhatikan.
+- Modul perkuliahan merujuk pada starter kit, tetapi starter kit tersebut tidak dibagikan kepada kelompok. Implementasi repository mengikuti persamaan, nama komponen, pembagian data, dan skema keluaran yang dinyatakan dalam modul. Kesesuaian signature dengan file starter kit yang tidak tersedia tidak diklaim.
 
-## Integritas berkas
+## Dokumentasi dan integritas berkas
 
-`MANIFEST_SHA256.csv` berisi ukuran dan SHA-256 file repository (kecuali file manifest itu sendiri). Untuk memperbaruinya setelah mengubah file, jalankan:
+Dokumen pendukung:
+
+- [Laporan akhir IEEE (PDF)](report/EAS_SPS_Final_Report_IEEE.pdf)
+- [Presentasi proyek (PDF)](presentation/EAS_SPS_PINN_Project_Presentation.pdf)
+- [Panduan dashboard](README_DASHBOARD.md)
+- [Panduan dataset dan sumber data](DATASET_SETUP.md)
+- [Panduan source code](SOURCE_CODE_GUIDE.md)
+- [Audit akhir repository dan eksperimen](audit/AUDIT_FINAL.md)
+- [Checklist sebelum push](PRE_PUSH_CHECKLIST.md)
+- [Laporan pemeriksaan dashboard](DASHBOARD_TEST_REPORT.md)
+
+`MANIFEST_SHA256.csv` menyimpan ukuran dan SHA-256 setiap file repository selain file manifest itu sendiri. Setelah menambahkan atau mengubah file, perbarui manifest dari root repository:
 
 ```powershell
-python tools/update_manifest.py
+.\.venv\Scripts\python.exe tools/update_manifest.py
 ```
 
-Sebelum push final, ikuti [`PRE_PUSH_CHECKLIST.md`](PRE_PUSH_CHECKLIST.md), terutama untuk mengganti presentasi dan memperbarui manifest.
+## Lisensi dan penggunaan
 
-## Push ke GitHub
+Repository ini belum menetapkan lisensi open-source. Karena itu, source code dan materi proyek **tidak otomatis menjadi bebas untuk digunakan ulang atau didistribusikan**. Sebelum repository dijadikan publik, kelompok perlu menyepakati lisensi untuk kode yang dibuat sendiri serta memeriksa ketentuan redistribusi dataset dan materi perkuliahan. Hak dan ketentuan dataset tetap mengikuti sumber aslinya.
 
-Buat repository kosong di GitHub, lalu jalankan dari folder repository ini:
+---
 
-```powershell
-git init
-git add .
-git status
-git commit -m "Initial commit: EAS SPS PINN project"
-git branch -M main
-git remote add origin https://github.com/USERNAME/REPOSITORY.git
-git push -u origin main
-```
-
-Ganti URL remote dengan URL repository GitHub milik kelompok. Periksa `git status` sebelum commit untuk memastikan file lokal seperti `.venv/` tidak ikut terunggah.
-
-**Sebelum repository dibuat public:** PDF dan source LaTeX laporan memuat nama serta NRP penulis. Pastikan semua anggota setuju identitas tersebut dipublikasikan; jika tidak, gunakan repository private atau siapkan salinan publik yang sudah disamarkan.
-
-## Catatan lisensi
-
-Repository ini belum menetapkan lisensi open-source. Sebelum menjadikannya public, kelompok perlu menyepakati lisensi kode dan memastikan hak distribusi untuk materi/dataset yang disertakan.
+**Repository:** [github.com/ashasymarc/EAS_SPS_PINN](https://github.com/ashasymarc/EAS_SPS_PINN)  
+**Project:** EAS Sistem Pengolahan Sinyal — Kelompok 9  
+**Program:** Departemen Teknik Instrumentasi, Fakultas Vokasi, ITS
